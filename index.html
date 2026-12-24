@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Огни 2026 // Курс на 2027</title>
+  <title>Огни 2026 // Маяк 2027</title>
   <style>
     :root {
       --bg-deep: #020814;
       --gold: #f7d57e;
+      --gold-warm: #ffbe55;
       --cyan: #72e8f5;
-      --glass: rgba(6, 20, 42, 0.52);
-      --glass-card: rgba(5, 16, 36, 0.62);
-      --border: rgba(145, 205, 255, 0.24);
-      --border-gold: rgba(247, 213, 126, 0.5);
+      --glass: rgba(7, 21, 44, 0.72);
+      --glass-room: rgba(10, 24, 48, 0.86);
+      --border: rgba(145, 205, 255, 0.25);
+      --border-gold: rgba(247, 213, 126, 0.55);
       --text: #f4f8ff;
-      --muted: #a6bfd9;
+      --muted: #aec6e2;
       --serif: Georgia, "Times New Roman", serif;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -26,39 +27,68 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { scroll-behavior: smooth; }
-
     body {
       font-family: var(--sans);
       background: var(--bg-deep);
       color: var(--text);
-      overflow-x: hidden;
-      line-height: 1.6;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      user-select: none;
     }
 
-    #scene-canvas {
+    /* ВНЕШНИЙ МИР: ЖИВАЯ СЦЕНА С МАЯКОМ */
+    #exterior-view {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+      transform-origin: 34% 44%;
+    }
+
+    #exterior-view.zoomed-in {
+      transform: scale(2.6);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Фотореалистичная основа bg.jpg */
+    .bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 34% center;
       z-index: 0;
+    }
+
+    /* Прозрачный живой слой: волны, луч маяка, звёзды, созвездия */
+    #live-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
       pointer-events: none;
     }
 
     .vignette {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 2;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, transparent 48%, rgba(1, 4, 12, 0.65) 100%);
+      background: radial-gradient(circle at 38% 45%, transparent 35%, rgba(1, 5, 14, 0.58) 100%);
     }
 
+    /* Верхняя панель */
     .top-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 50;
+      z-index: 60;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -68,7 +98,7 @@
 
     .pill {
       pointer-events: auto;
-      background: rgba(5, 16, 36, 0.68);
+      background: rgba(5, 16, 36, 0.72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
@@ -84,752 +114,783 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .pill-dot {
+    .pill-btn { cursor: pointer; color: var(--text); transition: 0.25s ease; }
+    .pill-btn.active { border-color: var(--gold); color: var(--gold); }
+
+    .dot-pulse {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background: var(--gold);
       box-shadow: 0 0 10px var(--gold);
-      animation: pulse 2s infinite;
+      animation: blink 2s infinite;
     }
 
-    .sound-btn {
-      cursor: pointer;
-      color: var(--text);
-      transition: all 0.25s ease;
-    }
-
-    .sound-btn.active {
-      border-color: var(--gold);
-      color: var(--gold);
-      box-shadow: 0 0 18px rgba(247, 213, 126, 0.32);
-    }
-
-    .container {
-      position: relative;
+    /* Заголовок на ночной сцене */
+    .scene-header {
+      position: absolute;
+      top: 64px;
+      left: 20px;
+      right: 20px;
       z-index: 10;
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 0 18px 110px;
+      text-align: center;
+      pointer-events: none;
     }
 
-    section {
-      padding: 52px 0;
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    .scene-header h1 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 8vw, 46px);
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+      line-height: 1.08;
     }
 
-    section.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .scene-header p {
+      font-size: 13.5px;
+      color: #dcebfa;
+      margin-top: 6px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
     }
 
-    .hero {
-      min-height: 100vh;
+    /* Кликабельные точки (Хотспоты) прямо на картинке */
+    .hotspot {
+      position: absolute;
+      z-index: 15;
+      transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .hotspot-ring {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(247, 213, 126, 0.22);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 22px rgba(247, 213, 126, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      animation: ripplePulse 2.4s infinite;
+    }
+
+    .hotspot-label {
+      background: rgba(4, 14, 30, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ВНУТРЕННИЙ МИР МАЯКА (3 КОМНАТЫ) */
+    #interior-view {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at 50% 20%, #0d274d 0%, #030b1a 100%);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    #interior-view.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .interior-top {
+      padding: 62px 18px 10px;
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      text-align: center;
-      padding: 96px 0 54px;
-      opacity: 1;
-      transform: none;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    .hero-top { max-width: 400px; }
-
-    .eyebrow {
-      font-size: 11.5px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 10px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-    }
-
-    .hero h1 {
-      font-family: var(--serif);
-      font-size: clamp(42px, 10vw, 58px);
-      font-weight: 700;
-      line-height: 1.05;
-      margin-bottom: 14px;
-      color: #ffffff;
-      text-shadow: 0 6px 28px rgba(2, 10, 26, 0.9);
-    }
-
-    .hero p {
-      font-size: 15px;
-      color: #d6e7fa;
-      text-shadow: 0 2px 12px rgba(2, 8, 20, 0.95);
-    }
-
-    .start-btn {
-      background: rgba(6, 20, 44, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-gold);
-      color: var(--gold);
-      padding: 13px 28px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-    }
-
-    .sec-head {
-      margin-bottom: 20px;
-      text-shadow: 0 2px 14px rgba(1, 6, 16, 0.95);
-    }
-
-    .sec-num {
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .sec-title {
-      font-family: var(--serif);
-      font-size: 30px;
-      font-weight: 700;
-      line-height: 1.18;
-      color: #ffffff;
-    }
-
-    .sec-sub {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .glass-card {
-      background: var(--glass-card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    .back-outside {
+      background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
     }
 
-    .wedding-timer {
-      background: linear-gradient(155deg, rgba(10, 32, 66, 0.68), rgba(4, 14, 30, 0.78));
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-gold);
-      border-radius: 22px;
-      padding: 22px 18px;
+    /* Переключатель 3 этажей маяка */
+    .floors-nav {
+      display: flex;
+      gap: 8px;
+      padding: 8px 18px 14px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .floor-tab {
+      flex: 1;
+      background: rgba(6, 19, 40, 0.65);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
       text-align: center;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .floor-tab.active {
+      background: linear-gradient(145deg, rgba(247, 213, 126, 0.22), rgba(12, 40, 80, 0.85));
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* Контейнер комнаты */
+    .room-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 18px 40px;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .room-panel { display: none; animation: fadeIn 0.45s ease; }
+    .room-panel.active { display: block; }
+
+    .room-banner {
+      background: linear-gradient(135deg, rgba(247, 213, 126, 0.14), rgba(10, 32, 66, 0.75));
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 18px;
       margin-bottom: 16px;
     }
 
-    .timer-label {
-      font-size: 11.5px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 14px;
-    }
-
-    .timer-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .timer-box {
-      background: rgba(2, 9, 22, 0.58);
-      border: 1px solid rgba(145, 205, 255, 0.18);
-      border-radius: 14px;
-      padding: 10px 4px;
-    }
-
-    .timer-val {
+    .room-banner h2 {
       font-family: var(--serif);
-      font-size: 26px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+      font-size: 24px;
       color: #ffffff;
-      line-height: 1.1;
-      display: block;
-    }
-
-    .timer-unit {
-      font-size: 10.5px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .stat-tile {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      cursor: pointer;
-    }
-
-    .stat-tile.active { border-color: var(--gold); }
-
-    .stat-num {
-      font-family: var(--serif);
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--gold);
-      line-height: 1.05;
-      display: block;
       margin-bottom: 4px;
     }
 
-    .stat-name { font-size: 13px; color: var(--text); font-weight: 500; }
+    .room-banner p { font-size: 13.5px; color: var(--muted); }
 
-    .stat-detail {
-      font-size: 12.5px;
-      color: #dbeafe;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed rgba(247, 213, 126, 0.35);
-      display: none;
+    /* Сетка интерактивных предметов (артефактов) в комнате */
+    .artifacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .stat-tile.active .stat-detail { display: block; }
+    .artifact-btn {
+      background: var(--glass-room);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .photo-slot {
+    .artifact-btn:active { transform: scale(0.96); }
+    .artifact-btn.selected { border-color: var(--gold); box-shadow: 0 0 20px rgba(247, 213, 126, 0.2); }
+
+    .art-icon { font-size: 28px; }
+    .art-name { font-size: 13.5px; font-weight: 650; color: #ffffff; }
+    .art-sub { font-size: 11.5px; color: var(--cyan); }
+
+    /* Модальное окно / Карточка осмотра артефакта или созвездия */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(1, 5, 14, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; animation: fadeIn 0.25s ease; }
+
+    .modal-card {
+      background: linear-gradient(165deg, #0b2246, #040e21);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 24px 20px;
+      max-width: 460px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    /* Внутренние элементы модалок: таймер, гитара, лего-слот, крышечки */
+    .timer-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+      text-align: center;
+    }
+
+    .t-cell {
+      background: rgba(2, 9, 22, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .t-num { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--gold); display: block; }
+    .t-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+    .lego-slot {
       width: 100%;
       aspect-ratio: 16 / 10;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(12, 38, 76, 0.55), rgba(3, 12, 26, 0.75));
-      border: 1px dashed rgba(247, 213, 126, 0.38);
+      background: linear-gradient(135deg, rgba(247, 213, 126, 0.12), rgba(6, 20, 44, 0.85));
+      border: 1.5px dashed var(--gold);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 16px;
-      margin: 14px 0;
-      color: var(--muted);
+      margin: 12px 0;
       position: relative;
       overflow: hidden;
     }
 
-    .photo-slot img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .lego-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-    .photo-slot-icon { font-size: 20px; margin-bottom: 6px; color: var(--gold); }
-    .photo-slot-caption { font-size: 12px; letter-spacing: 0.04em; }
-
-    .route-list {
-      position: relative;
-      padding-left: 22px;
-      border-left: 1px dashed rgba(247, 213, 126, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .route-item {
-      position: relative;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-    }
-
-    .route-item::before {
-      content: "";
-      position: absolute;
-      left: -28px;
-      top: 22px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 12px var(--gold);
-    }
-
-    .route-place { font-family: var(--serif); font-size: 20px; font-weight: 700; color: #ffffff; }
-    .route-note { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
-
-    .events-stack { display: flex; flex-direction: column; gap: 16px; }
-    .event-date { font-size: 11px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; display: block; }
-    .event-title { font-family: var(--serif); font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-
-    .guitar-box {
-      background: var(--glass-card);
-      backdrop-filter: blur(14px);
+    .strings-box {
+      background: rgba(2, 9, 22, 0.75);
       border: 1px solid var(--border-gold);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 12px 0;
     }
 
-    .guitar-hint { font-size: 11.5px; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; text-align: center; }
-    .strings-wrap { display: flex; flex-direction: column; gap: 13px; padding: 6px 0; }
-    .guitar-string { height: 20px; display: flex; align-items: center; cursor: pointer; position: relative; }
-    .string-line { width: 100%; height: 1.5px; background: linear-gradient(90deg, rgba(247, 213, 126, 0.28), #ffe9a8, rgba(247, 213, 126, 0.28)); border-radius: 2px; }
-    .guitar-string.plucked .string-line { animation: vibrate 0.45s ease; box-shadow: 0 0 12px var(--gold); }
-    .string-note { position: absolute; right: 4px; font-size: 10.5px; color: var(--muted); }
-
-    .culture-list { display: flex; flex-direction: column; gap: 10px; }
-    .culture-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      padding: 12px 16px;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      font-size: 14px;
-    }
-    .culture-cat { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); white-space: nowrap; }
-
-    .german-grid { display: flex; flex-direction: column; gap: 12px; }
-    .german-card {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 18px;
-      cursor: pointer;
-    }
-    .german-card.open { border-color: var(--gold); }
-    .german-top { display: flex; justify-content: space-between; align-items: center; }
-    .german-word { font-family: var(--serif); font-size: 24px; font-style: italic; font-weight: 700; color: var(--gold); }
-    .german-toggle { font-size: 11.5px; color: var(--cyan); letter-spacing: 0.06em; }
-    .german-story { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(145, 205, 255, 0.16); font-size: 14px; color: var(--text); }
-    .german-card.open .german-story { display: block; }
-
-    .caps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .cap-item {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 14px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .cap-item.flipped { border-color: var(--gold); background: rgba(8, 26, 56, 0.76); }
-    .cap-circle {
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #19488a, #05142b);
-      border: 2px dashed var(--gold);
+    .g-string {
+      height: 22px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 20px;
-    }
-    .cap-title { font-size: 13.5px; font-weight: 600; color: #ffffff; }
-    .cap-desc { display: none; font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
-    .cap-item.flipped .cap-desc { display: block; }
-
-    .finale-section {
-      min-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      text-align: center;
-      padding-bottom: 30px;
-    }
-
-    .finale-box {
-      background: linear-gradient(170deg, rgba(8, 25, 54, 0.68), rgba(3, 10, 24, 0.86));
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-gold);
-      border-radius: 26px;
-      padding: 28px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .frohes-title {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: clamp(32px, 8vw, 42px);
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1.1;
-      margin-bottom: 8px;
-      text-shadow: 0 4px 20px rgba(247, 213, 126, 0.35);
-    }
-
-    .anchor-cta {
-      background: linear-gradient(135deg, #f7d57e, #dca646);
-      color: #041022;
-      border: none;
-      padding: 15px 28px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
       cursor: pointer;
-      box-shadow: 0 10px 30px rgba(247, 213, 126, 0.38);
-      margin-top: 14px;
+      position: relative;
     }
 
-    .finale-reveal {
-      display: none;
-      margin-top: 22px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(247, 213, 126, 0.3);
-      text-align: left;
-      animation: fadeUp 0.8s ease forwards;
+    .g-line {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(247, 213, 126, 0.3), #ffe9a8, rgba(247, 213, 126, 0.3));
     }
 
-    .finale-reveal.open { display: block; }
+    .g-string.plucked .g-line { animation: vibrate 0.4s ease; box-shadow: 0 0 10px var(--gold); }
+    .g-note { position: absolute; right: 4px; font-size: 10px; color: var(--muted); }
 
-    .voucher-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(247, 213, 126, 0.12);
-      border: 1px dashed var(--gold);
-      color: #ffe9a8;
+    .list-item {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
       font-size: 13.5px;
     }
 
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes vibrate { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-2.5px); } 50% { transform: translateY(2.5px); } 75% { transform: translateY(-1.5px); } }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .gold-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f7d57e, #dca646);
+      color: #041022;
+      border: none;
+      padding: 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes ripplePulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(247, 213, 126, 0.7); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(247, 213, 126, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(247, 213, 126, 0); }
+    }
+    @keyframes vibrate { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } 60% { transform: translateY(2.5px); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
   <body>
 
-  <canvas id="scene-canvas"></canvas>
-  <div class="vignette"></div>
-
+  <!-- Верхняя панель -->
   <header class="top-bar">
     <div class="pill">
-      <span class="pill-dot"></span>
-      <span>31.12.2026 // Курс на 2027</span>
+      <span class="dot-pulse"></span>
+      <span>31.12.2026 // Маяк 2027</span>
     </div>
-    <button class="pill sound-btn" id="sound-btn">Океан: Выкл</button>
+    <button class="pill pill-btn" id="sound-btn">Океан: Выкл</button>
   </header>
 
-  <main class="container">
+  <!-- 1. ВНЕШНИЙ МИР: ЖИВАЯ НОЧНАЯ СЦЕНА -->
+  <div id="exterior-view">
+    <img src="bg.jpg" alt="Новогодний маяк" class="bg-photo" />
+    <canvas id="live-canvas"></canvas>
+    <div class="vignette"></div>
 
-    <section class="hero visible" id="sec-hero">
-      <div class="hero-top">
-        <div class="eyebrow">31.12.2026 // 23:59</div>
-        <h1>Огни 2026</h1>
-        <p>Ночной океан, созвездия над водой и новогодний маяк, который освещает наш курс в 2027 год.</p>
-      </div>
-      <div class="hero-bottom">
-        <button class="start-btn" onclick="document.getElementById('sec-stats').scrollIntoView()">Начать маршрут ↓</button>
-      </div>
-    </section>
+    <div class="scene-header">
+      <h1>Огни 2026</h1>
+      <p>Коснись воды, нажми на созвездие в небе или войди внутрь маяка</p>
+    </div>
 
-    <section id="sec-stats">
-      <div class="sec-head">
-        <span class="sec-num">Глава 01 // Навигация и цифры</span>
-        <h2 class="sec-title">2026 в измерениях</h2>
-        <p class="sec-sub">Нажимай на карточки с цифрами, чтобы раскрыть детали.</p>
-      </div>
+    <!-- Кликабельное созвездие Якоря слева в небе -->
+    <div class="hotspot" style="top: 26%; left: 18%;" onclick="openModal('constellation')">
+      <div class="hotspot-ring">⚓</div>
+      <span class="hotspot-label">Созвездие 2026</span>
+    </div>
 
-      <div class="wedding-timer">
-        <div class="timer-label">В статусе мужа и жены с 20.08.2026</div>
-        <div class="timer-grid">
-          <div class="timer-box"><span class="timer-val" id="t-days">0</span><span class="timer-unit">дней</span></div>
-          <div class="timer-box"><span class="timer-val" id="t-hours">0</span><span class="timer-unit">часов</span></div>
-          <div class="timer-box"><span class="timer-val" id="t-mins">0</span><span class="timer-unit">минут</span></div>
-          <div class="timer-box"><span class="timer-val" id="t-secs">0</span><span class="timer-unit">секунд</span></div>
+    <!-- Кликабельный Млечный Путь справа в небе -->
+    <div class="hotspot" style="top: 24%; left: 74%;" onclick="openModal('stats')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Цифры года</span>
+    </div>
+
+    <!-- Главный вход внутрь маяка -->
+    <div class="hotspot" style="top: 47%; left: 34%;" onclick="enterLighthouse()">
+      <div class="hotspot-ring">🕯️</div>
+      <span class="hotspot-label">Войти в маяк →</span>
+    </div>
+
+    <!-- Кликабельный океан внизу -->
+    <div class="hotspot" style="top: 78%; left: 66%;" onclick="openModal('ocean')">
+      <div class="hotspot-ring">🌊</div>
+      <span class="hotspot-label">Шри-Ланка // Декабрь</span>
+    </div>
+  </div>
+
+  <!-- 2. ВНУТРЕННИЙ МИР МАЯКА (3 ЭТАЖА-КОМНАТЫ) -->
+  <div id="interior-view">
+    <div class="interior-top">
+      <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);">Внутри маяка</span>
+      <button class="back-outside" onclick="exitLighthouse()">← Выйти к океану</button>
+    </div>
+
+    <nav class="floors-nav">
+      <button class="floor-tab active" data-room="room-1" onclick="switchRoom('room-1', this)">1. Кают-компания</button>
+      <button class="floor-tab" data-room="room-2" onclick="switchRoom('room-2', this)">2. Студия</button>
+      <button class="floor-tab" data-room="room-3" onclick="switchRoom('room-3', this)">3. Вершина</button>
+    </nav>
+
+    <div class="room-scroll">
+      <!-- ЭТАЖ 1: КАЮТ-КОМПАНИЯ -->
+      <div class="room-panel active" id="room-1">
+        <div class="room-banner">
+          <h2>Кают-компания</h2>
+          <p>Уютный нижний ярус маяка: здесь хранятся наши главные события, маршруты и коллекция редких находок 2026 года.</p>
+        </div>
+
+        <div class="artifacts-grid">
+          <div class="artifact-btn" onclick="openModal('lego')">
+            <span class="art-icon">🧱</span>
+            <span class="art-name">Лего-миниатюра</span>
+            <span class="art-sub">20.08.2026 // Мы</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('caps')">
+            <span class="art-icon">🍺</span>
+            <span class="art-name">Стенд крышечек</span>
+            <span class="art-sub">Коллекция 2026</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('routes')">
+            <span class="art-icon">🧭</span>
+            <span class="art-name">Карта маршрута</span>
+            <span class="art-sub">География года</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('events')">
+            <span class="art-icon">📖</span>
+            <span class="art-name">Бортовой журнал</span>
+            <span class="art-sub">Хроника событий</span>
+          </div>
         </div>
       </div>
 
-      <div class="stats-grid" id="stats-grid"></div>
-    </section>
-
-    <section id="sec-wedding">
-      <div class="sec-head">
-        <span class="sec-num">Глава 02 // Главный релиз года</span>
-        <h2 class="sec-title" id="wed-title">20 августа 2026</h2>
-      </div>
-      <div class="glass-card">
-        <p id="wed-text-1"></p>
-        <div class="photo-slot" id="wed-photo-slot">
-          <span class="photo-slot-icon">✦</span>
-          <span class="photo-slot-caption">Слот для главного фото со свадьбы (20.08.2026)</span>
+      <!-- ЭТАЖ 2: МУЗЫКАЛЬНАЯ И УЧЕБНАЯ СТУДИЯ -->
+      <div class="room-panel" id="room-2">
+        <div class="room-banner">
+          <h2>Студия звука и слов</h2>
+          <p>Средний этаж башни: здесь стоит твоя гитара, лежат тетради с немецким и крутятся главные фильмы года.</p>
         </div>
-        <p id="wed-text-2" style="color: var(--muted); font-size: 14px;"></p>
-      </div>
-    </section>
 
-    <section id="sec-routes">
-      <div class="sec-head">
-        <span class="sec-num">Глава 03 // Координаты</span>
-        <h2 class="sec-title">География 2026 года</h2>
-        <p class="sec-sub">Точки на карте, которые сделали этот год особенным.</p>
-      </div>
-      <div class="route-list" id="route-list"></div>
-    </section>
-
-    <section id="sec-events">
-      <div class="sec-head">
-        <span class="sec-num">Глава 04 // Бортовой журнал</span>
-        <h2 class="sec-title">Хроника событий</h2>
-      </div>
-      <div class="events-stack" id="events-stack"></div>
-    </section>
-
-    <section id="sec-culture">
-      <div class="sec-head">
-        <span class="sec-num">Глава 05 // Звук и кадр</span>
-        <h2 class="sec-title">Саундтрек и кино 2026</h2>
-      </div>
-
-      <div class="guitar-box">
-        <div class="guitar-hint">Проведи по струнам или нажми на любую</div>
-        <div class="strings-wrap" id="guitar-strings"></div>
-      </div>
-
-      <div class="culture-list" id="culture-list"></div>
-    </section>
-
-    <section id="sec-german">
-      <div class="sec-head">
-        <span class="sec-num">Глава 06 // Deutsch 2026</span>
-        <h2 class="sec-title">Словарь нашего года</h2>
-        <p class="sec-sub">Нажми на слово, чтобы увидеть историю, которая за ним стоит.</p>
-      </div>
-      <div class="german-grid" id="german-grid"></div>
-    </section>
-
-    <section id="sec-caps">
-      <div class="sec-head">
-        <span class="sec-num">Глава 07 // Лимитированный выпуск</span>
-        <h2 class="sec-title">Коллекция редких моментов</h2>
-        <p class="sec-sub">Нажми на крышку, чтобы перевернуть её.</p>
-      </div>
-      <div class="caps-grid" id="caps-grid"></div>
-    </section>
-
-    <section id="sec-december">
-      <div class="sec-head">
-        <span class="sec-num">Глава 08 // Финишная прямая</span>
-        <h2 class="sec-title" id="dec-title">Декабрь у Индийского океана</h2>
-      </div>
-      <div class="glass-card">
-        <p id="dec-text"></p>
-        <div class="photo-slot">
-          <span class="photo-slot-icon">🌊</span>
-          <span class="photo-slot-caption">Слот для кадра с океаном / Шри-Ланкой</span>
+        <div class="artifacts-grid">
+          <div class="artifact-btn" onclick="openModal('guitar')">
+            <span class="art-icon">🎸</span>
+            <span class="art-name">Акустическая гитара</span>
+            <span class="art-sub">Поиграть на струнах</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('german')">
+            <span class="art-icon">🇩🇪</span>
+            <span class="art-name">Словарь 2026</span>
+            <span class="art-sub">Deutsch & смыслы</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('cinema')">
+            <span class="art-icon">🎬</span>
+            <span class="art-name">Кинопроектор</span>
+            <span class="art-sub">Фильмы и треки</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('musicStats')">
+            <span class="art-icon">📊</span>
+            <span class="art-name">Статистика хобби</span>
+            <span class="art-sub">Песни и прогресс</span>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section class="finale-section" id="sec-finale">
-      <div class="finale-box">
-        <div class="eyebrow" style="margin-bottom: 6px;">2027 // Тихая гавань</div>
-        <div class="frohes-title">Frohes Neues Jahr 2027</div>
-        <p style="font-size: 14px; color: var(--muted);">Наш надёжный причал. Нажми на кнопку, чтобы зажечь главный новогодний прожектор и бросить якорь в 2027 году.</p>
+      <!-- ЭТАЖ 3: ВЕРШИНА МАЯКА (ФОНАРНАЯ КОМНАТА 2027) -->
+      <div class="room-panel" id="room-3">
+        <div class="room-banner">
+          <h2>Фонарная комната // 2027</h2>
+          <p>Самая высокая точка над океаном. Отсюда виден весь горизонт нового года.</p>
+        </div>
 
-        <button class="anchor-cta" id="ignite-btn">⚓ Бросить якорь в 2027</button>
-
-        <div class="finale-reveal" id="finale-reveal">
-          <h3 style="font-family: var(--serif); font-size: 26px; margin-bottom: 10px;" id="fin-title"></h3>
-          <p style="font-size: 14.5px; color: #e2eeff; margin-bottom: 12px;" id="fin-text-1"></p>
-          <p style="font-size: 14.5px; color: #e2eeff;" id="fin-text-2"></p>
-          <div class="voucher-box" id="fin-voucher"></div>
+        <div class="artifacts-grid">
+          <div class="artifact-btn" onclick="openModal('anchorFinale')">
+            <span class="art-icon">⚓</span>
+            <span class="art-name">Золотой Якорь</span>
+            <span class="art-sub">Главный финал 2027</span>
+          </div>
+          <div class="artifact-btn" onclick="openModal('giftOrder')">
+            <span class="art-icon">🎁</span>
+            <span class="art-name">Новогодний ордер</span>
+            <span class="art-sub">Твой подарок</span>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-  </main>
+  <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ОСМОТРА АРТЕФАКТОВ -->
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target === this) closeModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
 
   <script>
-    const CHRONICLE_DATA = {
+    /* =========================================================================
+       ДАННЫЕ ВСЕХ КОМНАТ И АРТЕФАКТОВ (РЕДАКТИРУЙ ЗДЕСЬ)
+       ========================================================================= */
+    const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
+      legoPhotoUrl: "", // Когда сгенерируешь картинку с лего-фигурками, впиши сюда "lego.jpg"
 
-      stats: [
-        { num: "365", name: "Дней приключений", detail: "От зимних планов до тёплого Индийского океана." },
-        { num: "20.08", name: "Главный апгрейд года", detail: "День, когда мы официально стали семьёй." },
-        { num: "42+", name: "Новых крышечек", detail: "Пополнение коллекции из разных мест и поездок." },
-        { num: "100%", name: "Уровень спокойствия", detail: "Даже когда маршрут на февраль пока загадка." },
-        { num: "∞", name: "Аккордов на гитаре", detail: "Лучший саундтрек наших вечеров в 2026-м." },
-        { num: "A2→B1", name: "Прогресс в немецком", detail: "Новые слова, глаголы и уверенность в языке." }
-      ],
-
-      wedding: {
-        title: "20 августа 2026 // Главный релиз",
-        text1: "Самое важное событие нашего 2026 года. Без лишнего пафоса — это был день, когда два экипажа официально объединились в одну команду.",
-        text2: "Здесь можно вписать смешной закулисный факт со дня свадьбы или деталь, которую помните только вы вдвоём."
+      constellation: {
+        tag: "Созвездие Якоря // 20.08.2026",
+        title: "Наша главная координата",
+        text: "20 августа 2026 года два маршрута официально соединились в один. Вот сколько времени мы уже в статусе мужа и жены:"
       },
 
+      stats: [
+        { num: "365", label: "Дней в движении" },
+        { num: "20.08", label: "Главный день года" },
+        { num: "42+", label: "Крышечек в коллекции" },
+        { num: "100%", label: "Надёжности рядом с тобой" }
+      ],
+
+      ocean: {
+        tag: "Индийский океан // Декабрь 2026",
+        title: "Финиш года у тёплой воды",
+        text: "Вместо снега и пуховиков — шум волн в Хиккадуве, пальмы и звёздное южное небо. Даже когда непонятно, какая точка на карте будет следующей, рядом с тобой всегда спокойно."
+      },
+
+      lego: {
+        tag: "Артефакт №1 // Кают-компания",
+        title: "Миниатюра нас двоих",
+        text: "Маленькая копия нашей команды внутри маяка. Напоминание о том, что наш дом — там, где мы вдвоём, в любой стране мира."
+      },
+
+      caps: [
+        { title: "Wedding Ale (20.08)", note: "Самый редкий выпуск 2026 года — день нашей свадьбы." },
+        { title: "Hikkaduwa Sunset IPA", note: "Сварена под шум Индийского океана в декабре." },
+        { title: "6 Strings Stout", note: "За вечерние джемы на гитаре и правильную музыку." },
+        { title: "Deutsch Lager", note: "За каждую победу над немецкой грамматикой." }
+      ],
+
       routes: [
-        { place: "Точка 01 // Начало 2026", note: "Зима, планы на год и первые идеи больших перемен." },
-        { place: "Точка 02 // Лето и 20 августа", note: "Подготовка, свадьба и ощущение, что всё складывается правильно." },
-        { place: "Точка 03 // Перелёт через океан", note: "Сборы чемоданов, дорога и выход в открытое море неизвестности." },
-        { place: "Точка 04 // Шри-Ланка, декабрь", note: "Шум прибоя, пальмы и встреча Нового года под южными звёздами." }
+        "Точка 01 // Начало 2026 — планы и подготовка к большому году.",
+        "Точка 02 // 20 августа 2026 — свадьба и старт новой главы.",
+        "Точка 03 // Осень — сборы чемоданов и перелёт через океан.",
+        "Точка 04 // Декабрь — Шри-Ланка, океан и встреча 2027-го."
       ],
 
       events: [
-        {
-          date: "Весна 2026",
-          title: "Событие №1 (впиши ваш яркий момент)",
-          text: "Короткая история о том, как это было, почему запомнилось и чем закончилось.",
-          photoCaption: "Слот для фото // Весна 2026"
-        },
-        {
-          date: "Лето 2026",
-          title: "Событие №2 (поездка или победа года)",
-          text: "Место для вашей летней истории, смешного случая или важного достижения.",
-          photoCaption: "Слот для фото // Лето 2026"
-        },
-        {
-          date: "Осень 2026",
-          title: "Событие №3 (большой переезд)",
-          text: "Как вы решались на путешествие, собирали вещи и открывали новые горизонты.",
-          photoCaption: "Слот для фото // Осень 2026"
-        }
+        { date: "Весна 2026", text: "Здесь впишем ваше яркое весеннее событие." },
+        { date: "Лето 2026", text: "Подготовка к свадьбе, 20 августа и летние приключения." },
+        { date: "Осень — Зима 2026", text: "Большое путешествие и жизнь у океана." }
       ],
 
-      culture: [
-        { cat: "Фильм года", title: "Впиши название фильма, который зацепил в 2026-м" },
-        { cat: "Саундтрек", title: "Трек или альбом, который стоял на повторе" },
-        { cat: "Гитара", title: "Мелодия или рифф, который ты разучивал в этом году" },
-        { cat: "Открытие", title: "Книга, сериал или игра года" }
-      ],
+      guitarStats: "В 2026 году: десятки часов с гитарой, новые аккорды и лучший саундтрек для наших вечеров.",
 
       germanWords: [
-        {
-          word: "Fernweh",
-          story: "Тоска по далёким странам и новым горизонтам — слово, которое идеально описывает наш 2026-й."
-        },
-        {
-          word: "Meeresrauschen",
-          story: "Шум моря. Наш главный фоновый звук в конце этого года."
-        },
-        {
-          word: "Zuversicht",
-          story: "Уверенность в том, что всё сложится хорошо, даже если карта маршрута ещё рисуется."
-        },
-        {
-          word: "Ankerplatz",
-          story: "Якорная стоянка — тихая гавань, где всегда спокойно, потому что мы рядом."
-        }
+        { word: "Fernweh", desc: "Тяга к далёким берегам и новым горизонтам." },
+        { word: "Meeresrauschen", desc: "Шум ночного океана за окном." },
+        { word: "Zuversicht", desc: "Уверенность, что всё сложится отлично." },
+        { word: "Ankerplatz", desc: "Тихая гавань, где всегда спокойно." }
       ],
 
-      caps: [
-        { icon: "⚓", title: "Мем года №1", desc: "Нажми сюда и впиши ваш локальный прикол или фразу года." },
-        { icon: "🎸", title: "Ночной джем", desc: "История про вечер с музыкой, гитарой и хорошим настроением." },
-        { icon: "🌴", title: "Тропический тест", desc: "Смешной случай на Шри-Ланке (про еду, океан или местных жителей)." },
-        { icon: "🍺", title: "Редкий экземпляр", desc: "Самая необычная крышечка или находка в коллекции 2026 года." }
+      cinema: [
+        "Фильм года: (впиши название фильма, который зацепил)",
+        "Саундтрек года: (трек или альбом на повторе)",
+        "Сериал / Игра года: (ваше главное открытие)"
       ],
 
-      december: {
-        title: "Декабрь у Индийского океана",
-        text: "Вместо снега и суеты — тёплый ветер, бесконечный синий океан и звёзды над головой. Мы не знаем точно, какая точка на карте ждёт нас дальше, но в этом и есть кайф: наш дом там, где мы вдвоём."
-      },
+      musicStats: [
+        { num: "12+", label: "Новых мелодий и риффов на гитаре" },
+        { num: "150+", label: "Новых немецких слов в активе" },
+        { num: "∞", label: "Вечеров с хорошей музыкой" }
+      ],
 
       finale: {
-        title: "Курс на 2027 закреплён",
-        text1: "Спасибо тебе за этот невероятный 2026-й — за твой юмор, глубину, музыку и за то, что с тобой не страшно плыть в любую неизвестность.",
-        text2: "Пусть в 2027 году будет больше спокойных гаваней, крутых мелодий, новых крышечек в коллекции и поводов улыбаться.",
-        voucher: "✦ Официальный новогодний ордер: предъявитель сего документа имеет право на выбор самой крутой новой рубашки/футболки и праздничный вечер в ней за счёт жены!"
+        title: "Frohes Neues Jahr 2027!",
+        text: "Пусть в 2027 году будет меньше поводов для тревоги, больше крутой музыки, ясного синего неба над головой и наших общих открытий. С Новым годом, любимый!",
+        voucher: "✦ Официальный новогодний ордер: предъявитель сего документа получает новую идеальную рубашку/футболку и праздничный вечер в ней за счёт жены!"
       }
     };
-    const statsGrid = document.getElementById("stats-grid");
-    CHRONICLE_DATA.stats.forEach((s) => {
-      const tile = document.createElement("div");
-      tile.className = "stat-tile";
-      tile.innerHTML = `<span class="stat-num">${s.num}</span><span class="stat-name">${s.name}</span><div class="stat-detail">${s.detail}</div>`;
-      tile.addEventListener("click", () => tile.classList.toggle("active"));
-      statsGrid.appendChild(tile);
-    });
-
-    document.getElementById("wed-title").textContent = CHRONICLE_DATA.wedding.title;
-    document.getElementById("wed-text-1").textContent = CHRONICLE_DATA.wedding.text1;
-    document.getElementById("wed-text-2").textContent = CHRONICLE_DATA.wedding.text2;
-
-    const routeList = document.getElementById("route-list");
-    CHRONICLE_DATA.routes.forEach((r) => {
-      const div = document.createElement("div");
-      div.className = "route-item";
-      div.innerHTML = `<div class="route-place">${r.place}</div><div class="route-note">${r.note}</div>`;
-      routeList.appendChild(div);
-    });
-
-    const eventsStack = document.getElementById("events-stack");
-    CHRONICLE_DATA.events.forEach((ev) => {
-      const card = document.createElement("article");
-      card.className = "glass-card";
-      card.innerHTML = `<span class="event-date">${ev.date}</span><h3 class="event-title">${ev.title}</h3><p>${ev.text}</p><div class="photo-slot"><span class="photo-slot-icon">✦</span><span class="photo-slot-caption">${ev.photoCaption}</span></div>`;
-      eventsStack.appendChild(card);
-    });
-
-    const cultureList = document.getElementById("culture-list");
-    CHRONICLE_DATA.culture.forEach((c) => {
-      const row = document.createElement("div");
-      row.className = "culture-row";
-      row.innerHTML = `<span class="culture-cat">${c.cat}</span><span>${c.title}</span>`;
-      cultureList.appendChild(row);
-    });
-
-    const germanGrid = document.getElementById("german-grid");
-    CHRONICLE_DATA.germanWords.forEach((g) => {
-      const card = document.createElement("div");
-      card.className = "german-card";
-      card.innerHTML = `<div class="german-top"><span class="german-word">${g.word}</span><span class="german-toggle">Перевод →</span></div><div class="german-story">${g.story}</div>`;
-      card.addEventListener("click", () => card.classList.toggle("open"));
-      germanGrid.appendChild(card);
-    });
-
-    const capsGrid = document.getElementById("caps-grid");
-    CHRONICLE_DATA.caps.forEach((cap) => {
-      const item = document.createElement("div");
-      item.className = "cap-item";
-      item.innerHTML = `<div class="cap-circle">${cap.icon}</div><div class="cap-title">${cap.title}</div><div class="cap-desc">${cap.desc}</div>`;
-      item.addEventListener("click", () => item.classList.toggle("flipped"));
-      capsGrid.appendChild(item);
-    });
-
-    document.getElementById("dec-title").textContent = CHRONICLE_DATA.december.title;
-    document.getElementById("dec-text").textContent = CHRONICLE_DATA.december.text;
-    document.getElementById("fin-title").textContent = CHRONICLE_DATA.finale.title;
-    document.getElementById("fin-text-1").textContent = CHRONICLE_DATA.finale.text1;
-    document.getElementById("fin-text-2").textContent = CHRONICLE_DATA.finale.text2;
-    document.getElementById("fin-voucher").textContent = CHRONICLE_DATA.finale.voucher;
-
-    const weddingTimestamp = new Date(CHRONICLE_DATA.weddingDateISO).getTime();
-    function updateWeddingTimer() {
-      const diff = Math.max(0, Date.now() - weddingTimestamp);
-      document.getElementById("t-days").textContent = Math.floor(diff / 86400000);
-      document.getElementById("t-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
-      document.getElementById("t-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
-      document.getElementById("t-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+    /* =========================================================================
+       ПЕРЕХОДЫ МЕЖДУ ВНЕШНИМ МИРОМ И КОМНАТАМИ МАЯКА
+       ========================================================================= */
+    function enterLighthouse() {
+      document.getElementById("exterior-view").classList.add("zoomed-in");
+      setTimeout(() => {
+        document.getElementById("interior-view").classList.add("active");
+      }, 450);
+      playGuitarNote(329.63);
     }
-    setInterval(updateWeddingTimer, 1000);
-    updateWeddingTimer();
 
+    function exitLighthouse() {
+      document.getElementById("interior-view").classList.remove("active");
+      setTimeout(() => {
+        document.getElementById("exterior-view").classList.remove("zoomed-in");
+      }, 200);
+    }
+
+    function switchRoom(roomId, btn) {
+      document.querySelectorAll(".floor-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".room-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(roomId).classList.add("active");
+      playGuitarNote(246.94);
+    }
+
+    /* =========================================================================
+       МОДАЛЬНЫЕ ОКНА АРТЕФАКТОВ
+       ========================================================================= */
+    let timerInterval = null;
+
+    function getWeddingTimerHTML() {
+      return `
+        <div class="timer-row">
+          <div class="t-cell"><span class="t-num" id="m-days">0</span><span class="t-lbl">дней</span></div>
+          <div class="t-cell"><span class="t-num" id="m-hours">0</span><span class="t-lbl">часов</span></div>
+          <div class="t-cell"><span class="t-num" id="m-mins">0</span><span class="t-lbl">минут</span></div>
+          <div class="t-cell"><span class="t-num" id="m-secs">0</span><span class="t-lbl">секунд</span></div>
+        </div>
+      `;
+    }
+
+    function startModalTimer() {
+      const target = new Date(WORLD_DATA.weddingDateISO).getTime();
+      const tick = () => {
+        const dEl = document.getElementById("m-days");
+        if (!dEl) return;
+        const diff = Math.max(0, Date.now() - target);
+        dEl.textContent = Math.floor(diff / 86400000);
+        document.getElementById("m-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+        document.getElementById("m-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+        document.getElementById("m-secs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      };
+      tick();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    function openModal(type) {
+      const body = document.getElementById("modal-body");
+      let html = "";
+
+      if (type === "constellation") {
+        html = `
+          <span class="modal-tag">${WORLD_DATA.constellation.tag}</span>
+          <h3 class="modal-title">${WORLD_DATA.constellation.title}</h3>
+          <p style="font-size:14px; color:var(--muted);">${WORLD_DATA.constellation.text}</p>
+          ${getWeddingTimerHTML()}
+        `;
+      } else if (type === "stats") {
+        html = `
+          <span class="modal-tag">Навигация 2026</span>
+          <h3 class="modal-title">Год в цифрах</h3>
+          ${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}
+        `;
+      } else if (type === "ocean") {
+        html = `
+          <span class="modal-tag">${WORLD_DATA.ocean.tag}</span>
+          <h3 class="modal-title">${WORLD_DATA.ocean.title}</h3>
+          <p style="font-size:14.5px; color:#e2eeff;">${WORLD_DATA.ocean.text}</p>
+        `;
+      } else if (type === "lego") {
+        const imgTag = WORLD_DATA.legoPhotoUrl
+          ? `<img src="${WORLD_DATA.legoPhotoUrl}" alt="Лего миниатюра" />`
+          : `<span style="font-size:28px;">🧱</span><span style="font-size:12.5px; color:var(--gold); margin-top:6px;">Место для вашей лего-картинки (lego.jpg)</span>`;
+        html = `
+          <span class="modal-tag">${WORLD_DATA.lego.tag}</span>
+          <h3 class="modal-title">${WORLD_DATA.lego.title}</h3>
+          <div class="lego-slot">${imgTag}</div>
+          <p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>
+          ${getWeddingTimerHTML()}
+        `;
+      } else if (type === "caps") {
+        html = `
+          <span class="modal-tag">Коллекция 2026</span>
+          <h3 class="modal-title">Редкие крышечки года</h3>
+          ${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}
+        `;
+      } else if (type === "routes") {
+        html = `
+          <span class="modal-tag">География</span>
+          <h3 class="modal-title">Наш маршрут 2026</h3>
+          ${WORLD_DATA.routes.map((r) => `<div class="list-item">${r}</div>`).join("")}
+        `;
+      } else if (type === "events") {
+        html = `
+          <span class="modal-tag">Бортовой журнал</span>
+          <h3 class="modal-title">События года</h3>
+          ${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">${e.date}:</strong> ${e.text}</div>`).join("")}
+        `;
+      } else if (type === "guitar") {
+        const notes = [
+          { n: "E4", f: 329.63 }, { n: "B3", f: 246.94 }, { n: "G3", f: 196.0 },
+          { n: "D3", f: 146.83 }, { n: "A2", f: 110.0 }, { n: "E2", f: 82.41 }
+        ];
+        html = `
+          <span class="modal-tag">Интерактив // Студия</span>
+          <h3 class="modal-title">Акустическая гитара</h3>
+          <p style="font-size:13.5px; color:var(--muted);">${WORLD_DATA.guitarStats}</p>
+          <div class="strings-box">
+            <div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase;">Нажимай на струны, чтобы сыграть</div>
+            ${notes.map((s) => `<div class="g-string" onpointerdown="pluckEl(this, ${s.f})"><div class="g-line"></div><span class="g-note">${s.n}</span></div>`).join("")}
+          </div>
+        `;
+      } else if (type === "german") {
+        html = `
+          <span class="modal-tag">Deutsch 2026</span>
+          <h3 class="modal-title">Словарь нашего года</h3>
+          ${WORLD_DATA.germanWords.map((g) => `<div class="list-item"><strong style="color:var(--gold); font-family:var(--serif); font-size:18px;">${g.word}</strong> — ${g.desc}</div>`).join("")}
+        `;
+      } else if (type === "cinema") {
+        html = `
+          <span class="modal-tag">Звук и кадр</span>
+          <h3 class="modal-title">Кино и музыка 2026</h3>
+          ${WORLD_DATA.cinema.map((c) => `<div class="list-item">${c}</div>`).join("")}
+        `;
+      } else if (type === "musicStats") {
+        html = `
+          <span class="modal-tag">Итоги увлечений</span>
+          <h3 class="modal-title">Твой прогресс 2026</h3>
+          ${WORLD_DATA.musicStats.map((m) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${m.num}</strong> — ${m.label}</div>`).join("")}
+        `;
+      } else if (type === "anchorFinale" || type === "giftOrder") {
+        html = `
+          <span class="modal-tag">31.12.2026 → 01.01.2027</span>
+          <h3 class="modal-title">${WORLD_DATA.finale.title}</h3>
+          <p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p>
+          <div style="padding:14px; border-radius:14px; background:rgba(247,213,126,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">
+            ${WORLD_DATA.finale.voucher}
+          </div>
+          <button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>
+        `;
+      }
+
+      body.innerHTML = html;
+      document.getElementById("modal-overlay").classList.add("open");
+      if (type === "constellation" || type === "lego") startModalTimer();
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.remove("open");
+    }
+
+    function pluckEl(el, freq) {
+      el.classList.remove("plucked");
+      void el.offsetWidth;
+      el.classList.add("plucked");
+      playGuitarNote(freq);
+    }
+
+    function celebrateOutside() {
+      closeModal();
+      exitLighthouse();
+      setTimeout(() => launchFireworks(), 500);
+    }
+
+    /* =========================================================================
+       ЗВУК ПРИБОЯ И ГИТАРЫ
+       ========================================================================= */
     let audioCtx = null;
     let isSoundOn = false;
     let oceanGain = null;
-    let waveLfoTimer = null;
 
     function ensureAudio() {
       if (audioCtx) return;
@@ -851,7 +912,7 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 360;
+      filter.frequency.value = 350;
 
       oceanGain = audioCtx.createGain();
       oceanGain.gain.value = 0;
@@ -861,14 +922,11 @@
       oceanGain.connect(audioCtx.destination);
       noise.start(0);
 
-      // Плавный ритм накатывающих волн прибоя
       let phase = 0;
-      waveLfoTimer = setInterval(() => {
+      setInterval(() => {
         if (!isSoundOn || !oceanGain) return;
         phase += 0.12;
-        const surf = 0.35 + 0.32 * Math.sin(phase);
-        oceanGain.gain.setTargetAtTime(surf, audioCtx.currentTime, 0.3);
-        filter.frequency.setTargetAtTime(260 + 180 * (0.5 + 0.5 * Math.sin(phase)), audioCtx.currentTime, 0.3);
+        oceanGain.gain.setTargetAtTime(0.32 + 0.3 * Math.sin(phase), audioCtx.currentTime, 0.3);
       }, 250);
     }
 
@@ -897,409 +955,139 @@
       if (!isSoundOn) oceanGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
     });
 
-    const tuning = [
-      { note: "E4", freq: 329.63 },
-      { note: "B3", freq: 246.94 },
-      { note: "G3", freq: 196.00 },
-      { note: "D3", freq: 146.83 },
-      { note: "A2", freq: 110.00 },
-      { note: "E2", freq: 82.41 }
-    ];
-    const stringsWrap = document.getElementById("guitar-strings");
-    tuning.forEach((st) => {
-      const el = document.createElement("div");
-      el.className = "guitar-string";
-      el.innerHTML = `<div class="string-line"></div><span class="string-note">${st.note}</span>`;
-      const pluck = () => {
-        el.classList.remove("plucked");
-        void el.offsetWidth;
-        el.classList.add("plucked");
-        playGuitarNote(st.freq);
-      };
-      el.addEventListener("pointerenter", (e) => { if (e.buttons > 0) pluck(); });
-      el.addEventListener("pointerdown", pluck);
-      stringsWrap.appendChild(el);
-    });
+    /* =========================================================================
+       ЖИВОЙ СЛОЙ ПОВЕРХ bg.jpg: ВОЛНЫ, ЛУЧ МАЯКА, ЗОЛОТЫЕ СОЗВЕЗДИЯ И САЛЮТ
+       ========================================================================= */
+    const canvas = document.getElementById("live-canvas");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, time = 0;
+    let stars = [], ripples = [], fireworks = [];
 
-    const canvas = document.getElementById("scene-canvas");
-    const gl = canvas.getContext("webgl");
-    let W = 0, H = 0;
-    let time = 0;
-    let scrollProgress = 0;
-    let isFinaleLit = false;
-    let fireworkBoost = 0;
-    let pointerRipple = { x: 0.5, y: 0.7, t: -10 };
-
-    const vsSource = `
-      attribute vec2 a_pos;
-      void main() {
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-      }
-    `;
-
-    const fsSource = `
-      precision highp float;
-      uniform vec2 u_res;
-      uniform float u_time;
-      uniform float u_scroll;
-      uniform float u_finale;
-      uniform vec3 u_ripple;
-
-      float hash(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        vec2 u = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-          u.y
-        );
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
-        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 5; i++) {
-          v += a * noise(p);
-          p = rot * p * 2.05;
-          a *= 0.5;
-        }
-        return v;
-      }
-
-      float segDist(vec2 p, vec2 a, vec2 b) {
-        vec2 pa = p - a, ba = b - a;
-        float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-        return length(pa - ba * h);
-      }
-
-      void main() {
-        vec2 uv = gl_FragCoord.xy / u_res;
-        float aspect = u_res.x / u_res.y;
-        vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
-
-        float horizon = -0.10;
-        vec3 col = vec3(0.0);
-
-        // Позиция маяка на мысе
-        vec2 lhBase = vec2(aspect > 1.0 ? 0.22 * aspect : 0.18 * aspect, horizon - 0.01);
-        float lhScale = clamp(min(aspect, 1.2) * 0.85, 0.68, 1.05);
-        vec2 lanternPos = lhBase + vec2(0.0, 0.245) * lhScale;
-        float beamAngle = sin(u_time * 0.5) * 0.38 - 0.16;
-
-        if (p.y >= horizon) {
-          // 1. ГЛУБОКОЕ ЗВЁЗДНОЕ НЕБО И ТУМАННОСТЬ
-          float skyH = clamp((p.y - horizon) / (0.5 - horizon), 0.0, 1.0);
-          vec3 skyTop = vec3(0.005, 0.016, 0.048);
-          vec3 skyMid = vec3(0.016, 0.055, 0.145);
-          vec3 skyHor = vec3(0.035, 0.125, 0.275);
-          col = mix(skyHor, skyMid, smoothstep(0.0, 0.45, skyH));
-          col = mix(col, skyTop, smoothstep(0.42, 1.0, skyH));
-
-          // Млечный путь и ночные облака
-          float nebula = fbm(vec2(p.x * 2.2 + 1.4, p.y * 3.0 - u_time * 0.01));
-          float band = exp(-pow((p.x * 0.7 + p.y * 0.9 - 0.12) * 2.6, 2.0));
-          col += vec3(0.08, 0.18, 0.36) * nebula * band * 0.65;
-          col += vec3(0.28, 0.22, 0.12) * pow(nebula, 2.5) * band * 0.22;
-
-          // Тёплое сияние за маяком у горизонта
-          float glow = exp(-length((p - lhBase) * vec2(1.1, 2.2)) * 2.8);
-          col += vec3(0.24, 0.20, 0.14) * glow * (0.45 + 0.25 * u_finale);
-
-          // Звёзды (два слоя с мерцанием)
-          for (int layer = 0; layer < 2; layer++) {
-            float scale = layer == 0 ? 52.0 : 95.0;
-            vec2 gv = fract(p * scale) - 0.5;
-            vec2 id = floor(p * scale);
-            float rnd = hash(id + float(layer) * 17.0);
-            if (rnd > 0.86) {
-              vec2 offset = (vec2(hash(id * 1.3), hash(id * 2.1)) - 0.5) * 0.65;
-              float d = length(gv - offset);
-              float twinkle = 0.45 + 0.55 * sin(u_time * (2.0 + rnd * 4.0) + rnd * 40.0);
-              float starSize = (rnd - 0.85) * 0.16;
-              float bright = smoothstep(starSize, 0.0, d) * twinkle * smoothstep(0.0, 0.12, skyH);
-              vec3 sCol = rnd > 0.95 ? vec3(1.0, 0.88, 0.58) : vec3(0.82, 0.93, 1.0);
-              col += sCol * bright * (layer == 0 ? 1.35 : 0.85);
-            }
-          }
-
-          // Созвездие Якоря слева в небе
-          vec2 ancCenter = vec2(-0.24 * aspect, 0.25);
-          vec2 aTop = ancCenter + vec2(0.0, 0.09);
-          vec2 aBot = ancCenter + vec2(0.0, -0.06);
-          vec2 aLeft = ancCenter + vec2(-0.065, -0.025);
-          vec2 aRight = ancCenter + vec2(0.065, -0.025);
-          vec2 aCrossL = ancCenter + vec2(-0.038, 0.045);
-          vec2 aCrossR = ancCenter + vec2(0.038, 0.045);
-
-          float cLine = min(
-            min(segDist(p, aTop, aBot), segDist(p, aCrossL, aCrossR)),
-            min(segDist(p, aBot, aLeft), segDist(p, aBot, aRight))
-          );
-          col += vec3(0.96, 0.83, 0.48) * smoothstep(0.0032, 0.0, cLine) * 0.48;
-
-          float cStars = min(
-            min(length(p - aTop), length(p - aBot)),
-            min(min(length(p - aLeft), length(p - aRight)), min(length(p - aCrossL), length(p - aCrossR)))
-          );
-          col += vec3(1.0, 0.9, 0.65) * smoothstep(0.011, 0.0, cStars) * 1.1;
-
-          // Падающая новогодняя звезда
-          float meteorT = fract(u_time * 0.14);
-          if (meteorT < 0.22) {
-            float mt = meteorT / 0.22;
-            vec2 mHead = vec2(-0.35 + mt * 0.55, 0.38 - mt * 0.22);
-            vec2 mTail = mHead - vec2(0.11, -0.044);
-            float md = segDist(p, mHead, mTail);
-            col += vec3(1.0, 0.92, 0.7) * smoothstep(0.003, 0.0, md) * (1.0 - mt) * 0.85;
-          }
-
-          // Новогодний салют в финале
-          if (u_finale > 0.05) {
-            for (int f = 0; f < 3; f++) {
-              float ft = fract(u_time * 0.35 + float(f) * 0.33);
-              vec2 fCenter = vec2(-0.15 + float(f) * 0.22, 0.22 + sin(float(f) * 2.0) * 0.06);
-              vec2 dp = p - fCenter;
-              float dist = length(dp);
-              float ang = atan(dp.y, dp.x);
-              float rays = pow(abs(cos(ang * 14.0)), 6.0);
-              float ring = smoothstep(0.012, 0.0, abs(dist - ft * 0.22)) * rays * (1.0 - ft);
-              vec3 fCol = f == 1 ? vec3(0.45, 0.92, 1.0) : vec3(1.0, 0.84, 0.45);
-              col += fCol * ring * 1.8 * u_finale;
-            }
-          }
-
-        } else {
-          // 2. ЖИВОЙ НОЧНОЙ СИНИЙ ОКЕАН С ПЕРЕЛИВАЮЩИМИСЯ ВОЛНАМИ
-          float depth = clamp((horizon - p.y) / (horizon + 0.5), 0.0, 1.0);
-          float persp = 1.0 / (depth + 0.06);
-          vec2 seaUV = vec2(p.x * persp * 0.55, persp * 0.42 + u_time * 0.35);
-
-          float w1 = fbm(seaUV * vec2(1.4, 2.8));
-          float w2 = fbm(seaUV * vec2(3.2, 6.5) - vec2(u_time * 0.15, 0.0));
-          float waves = mix(w1, w2, 0.45);
-
-          vec3 seaHorizon = vec3(0.03, 0.13, 0.29);
-          vec3 seaMid = vec3(0.012, 0.065, 0.165);
-          vec3 seaDeep = vec3(0.004, 0.022, 0.068);
-          col = mix(seaHorizon, seaMid, smoothstep(0.0, 0.35, depth));
-          col = mix(col, seaDeep, smoothstep(0.3, 1.0, depth));
-
-          // Гребни волн и морская рябь
-          float crest = smoothstep(0.54, 0.78, waves);
-          col += vec3(0.08, 0.26, 0.46) * crest * (1.0 - depth * 0.55) * 0.75;
-
-          // Золотая лунная / прожекторная дорожка на воде
-          float beamX = lhBase.x - 0.12 + sin(u_time * 0.5) * 0.14;
-          float distToBeam = abs(p.x - beamX + (waves - 0.5) * 0.12);
-          float shimmer = smoothstep(0.18 + depth * 0.15, 0.0, distToBeam);
-          float sparkle = pow(waves, 3.2) * shimmer;
-          col += vec3(1.0, 0.84, 0.46) * sparkle * (1.2 + u_finale * 0.6);
-
-          // Круги на воде при нажатии пальцем
-          float rAge = u_time - u_ripple.z;
-          if (rAge > 0.0 && rAge < 2.5) {
-            vec2 rp = (u_ripple.xy - 0.5) * vec2(aspect, 1.0);
-            float rd = length((p - rp) * vec2(1.0, 2.8));
-            float ring = smoothstep(0.012, 0.0, abs(rd - rAge * 0.18)) * (1.0 - rAge / 2.5);
-            col += vec3(0.45, 0.9, 1.0) * ring * 0.65;
-          }
-        }
-
-        // 3. СВЕТОВОЙ ЛУЧ ПРОЖЕКТОРА МАЯКА
-        vec2 toLantern = p - lanternPos;
-        float distL = length(toLantern);
-        vec2 dirL = vec2(-cos(beamAngle), sin(beamAngle));
-        float proj = dot(toLantern, dirL);
-        if (proj > 0.0) {
-          float perp = abs(dot(toLantern, vec2(-dirL.y, dirL.x)));
-          float coneWidth = 0.012 + proj * 0.22;
-          float beam = smoothstep(coneWidth, 0.0, perp) * exp(-proj * 1.35);
-          float power = 0.34 + u_scroll * 0.16 + u_finale * 0.35;
-          col += vec3(1.0, 0.89, 0.62) * beam * power;
-        }
-
-        // 4. РЕЛЬЕФНАЯ СКАЛА, ДОМИК И ОБЪЁМНЫЙ НОВОГОДНИЙ МАЯК
-        vec2 lp = (p - lhBase) / lhScale;
-
-        // Скалистый мыс с фактурой камня
-        float rockNoise = fbm(vec2(lp.x * 14.0, lp.y * 12.0));
-        float cliffTop = -0.015 - pow(lp.x * 2.1, 2.0) * 0.16 + (rockNoise - 0.5) * 0.028;
-        if (lp.y < cliffTop && lp.y > -0.14 && abs(lp.x) < 0.42) {
-          vec3 rockCol = mix(vec3(0.012, 0.028, 0.062), vec3(0.035, 0.085, 0.165), rockNoise);
-          float rim = smoothstep(0.012, 0.0, cliffTop - lp.y);
-          rockCol += vec3(0.28, 0.55, 0.78) * rim * 0.45;
-          col = rockCol;
-        }
-
-        // Домик смотрителя рядом с маяком
-        if (lp.x > 0.035 && lp.x < 0.145 && lp.y > -0.025 && lp.y < 0.042) {
-          col = vec3(0.025, 0.06, 0.13);
-          // Светящиеся тёплые окна
-          if ((abs(lp.x - 0.065) < 0.011 || abs(lp.x - 0.112) < 0.011) && abs(lp.y - 0.008) < 0.012) {
-            col = vec3(1.0, 0.82, 0.42);
-          }
-        }
-        // Крыша домика
-        float roofY = 0.042 + (0.048 - abs(lp.x - 0.09)) * 0.65;
-        if (lp.x > 0.028 && lp.x < 0.152 && lp.y >= 0.042 && lp.y < roofY) {
-          col = vec3(0.04, 0.095, 0.20);
-        }
-
-        // Башня маяка (объёмный цилиндр с светотенью)
-        if (lp.y > -0.02 && lp.y < 0.225) {
-          float hNorm = (lp.y + 0.02) / 0.245;
-          float halfW = mix(0.036, 0.021, hNorm);
-          if (abs(lp.x) < halfW) {
-            float cylShade = sqrt(max(0.0, 1.0 - pow(lp.x / halfW, 2.0)));
-            float stripe = step(0.5, fract(hNorm * 3.5));
-            vec3 lightStone = vec3(0.75, 0.85, 0.98);
-            vec3 darkBlue = vec3(0.08, 0.22, 0.46);
-            vec3 towerCol = mix(darkBlue, lightStone, stripe * 0.75 + 0.2);
-            // Тёплая подсветка от гирлянд и луны
-            float sideLight = smoothstep(-halfW, halfW, -lp.x) * 0.55 + 0.35;
-            col = towerCol * cylShade * sideLight;
-          }
-        }
-
-        // Балкончик и фонарная комната маяка
-        if (abs(lp.x) < 0.029 && abs(lp.y - 0.226) < 0.005) {
-          col = vec3(0.06, 0.14, 0.28);
-        }
-        if (abs(lp.x) < 0.020 && lp.y >= 0.231 && lp.y < 0.264) {
-          col = vec3(1.0, 0.93, 0.72);
-        }
-        // Купол маяка
-        float domeH = (lp.y - 0.264) / 0.028;
-        if (domeH >= 0.0 && domeH <= 1.0 && abs(lp.x) < (1.0 - domeH) * 0.024) {
-          col = vec3(0.04, 0.10, 0.22);
-        }
-
-        // Ореол вокруг фонаря маяка
-        float lanternHalo = exp(-length(p - lanternPos) * (18.0 - u_finale * 6.0));
-        col += vec3(1.0, 0.88, 0.56) * lanternHalo * (0.95 + u_finale * 0.6);
-
-        // ЯРКИЕ НОВОГОДНИЕ ГИРЛЯНДЫ НА МАЯКЕ И ДОМИКЕ
-        for (int g = 0; g < 18; g++) {
-          float gf = float(g) / 18.0;
-          float gy = -0.005 + gf * 0.225;
-          float halfW = mix(0.036, 0.021, gf);
-          float gx = sin(gf * 22.0) * halfW * 0.88;
-          vec2 bPos = lhBase + vec2(gx, gy) * lhScale;
-          float bd = length(p - bPos);
-          float twinkle = 0.65 + 0.35 * sin(u_time * 4.0 + float(g) * 1.7);
-          vec3 bCol = mod(float(g), 3.0) < 1.0
-            ? vec3(1.0, 0.84, 0.38)
-            : (mod(float(g), 3.0) < 2.0 ? vec3(0.42, 0.92, 1.0) : vec3(1.0, 0.48, 0.52));
-          float bulbGlow = exp(-bd * (260.0 - u_finale * 70.0)) * twinkle;
-          col += bCol * bulbGlow * (1.3 + u_finale * 0.8);
-        }
-
-        // Гирлянда на крыше домика
-        for (int r = 0; r < 6; r++) {
-          float rf = float(r) / 5.0;
-          vec2 rPos = lhBase + vec2(0.035 + rf * 0.11, 0.042) * lhScale;
-          float rd = length(p - rPos);
-          float twinkle = 0.65 + 0.35 * sin(u_time * 3.5 + float(r) * 2.1);
-          vec3 rCol = mod(float(r), 2.0) < 1.0 ? vec3(1.0, 0.84, 0.38) : vec3(0.42, 0.92, 1.0);
-          col += rCol * exp(-rd * 260.0) * twinkle * 1.2;
-        }
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    function compileShader(type, src) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
+    function initCanvas() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * (H * 0.56),
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.035,
+        gold: Math.random() > 0.55
+      }));
     }
-
-    const prog = gl.createProgram();
-    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
-    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(prog);
-    gl.useProgram(prog);
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-    const posLoc = gl.getAttribLocation(prog, "a_pos");
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(prog, "u_res");
-    const uTime = gl.getUniformLocation(prog, "u_time");
-    const uScroll = gl.getUniformLocation(prog, "u_scroll");
-    const uFinale = gl.getUniformLocation(prog, "u_finale");
-    const uRipple = gl.getUniformLocation(prog, "u_ripple");
-
-    function resizeGL() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = canvas.width = Math.floor(window.innerWidth * dpr);
-      H = canvas.height = Math.floor(window.innerHeight * dpr);
-      gl.viewport(0, 0, W, H);
-    }
-    window.addEventListener("resize", resizeGL);
-    resizeGL();
+    window.addEventListener("resize", initCanvas);
+    initCanvas();
 
     window.addEventListener("pointerdown", (e) => {
-      pointerRipple = {
-        x: e.clientX / window.innerWidth,
-        y: 1.0 - e.clientY / window.innerHeight,
-        t: time
-      };
+      if (e.clientY > H * 0.58) {
+        ripples.push({ x: e.clientX, y: e.clientY, rx: 6, ry: 2, alpha: 0.8 });
+      }
     });
 
-    window.addEventListener("scroll", () => {
-      const maxS = document.documentElement.scrollHeight - window.innerHeight;
-      scrollProgress = maxS > 0 ? Math.min(1, Math.max(0, window.scrollY / maxS)) : 0;
-    }, { passive: true });
+    function launchFireworks() {
+      for (let b = 0; b < 6; b++) {
+        setTimeout(() => {
+          const cx = W * (0.2 + Math.random() * 0.6);
+          const cy = H * (0.14 + Math.random() * 0.25);
+          for (let i = 0; i < 65; i++) {
+            const ang = (Math.PI * 2 * i) / 65;
+            const spd = 1.4 + Math.random() * 4.2;
+            fireworks.push({
+              x: cx, y: cy,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              life: 1, gold: Math.random() > 0.28
+            });
+          }
+        }, b * 340);
+      }
+    }
 
-    function renderLoop() {
+    function drawLiveOverlay() {
       time += 0.016;
-      if (isFinaleLit && fireworkBoost < 1.0) {
-        fireworkBoost = Math.min(1.0, fireworkBoost + 0.02);
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Мерцающие звёзды в небе
+      stars.forEach((s) => {
+        s.phase += s.speed;
+        const a = Math.pow(0.5 + 0.5 * Math.sin(s.phase), 3) * 0.9;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.gold ? `rgba(255, 224, 130, ${a})` : `rgba(225, 245, 255, ${a})`;
+        ctx.fill();
+      });
+
+      // 2. Золотое созвездие Якоря в левом верхнем углу неба
+      const ax = W * 0.18, ay = H * 0.26;
+      ctx.strokeStyle = "rgba(247, 213, 126, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - 28); ctx.lineTo(ax, ay + 24);
+      ctx.moveTo(ax - 16, ay - 12); ctx.lineTo(ax + 16, ay - 12);
+      ctx.moveTo(ax - 22, ay + 12); ctx.quadraticCurveTo(ax, ay + 32, ax + 22, ay + 12);
+      ctx.stroke();
+
+      // 3. Мягко дышащий световой луч от фонаря маяка
+      const lx = W * 0.34, ly = H * 0.41;
+      const beamPulse = 0.14 + 0.08 * Math.sin(time * 1.4);
+      const grad = ctx.createLinearGradient(lx, ly, lx + W * 0.45, ly - H * 0.06);
+      grad.addColorStop(0, `rgba(255, 232, 163, ${beamPulse})`);
+      grad.addColorStop(1, "rgba(255, 232, 163, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - 4);
+      ctx.lineTo(lx + W * 0.5, ly - H * 0.14);
+      ctx.lineTo(lx + W * 0.5, ly + H * 0.05);
+      ctx.lineTo(lx, ly + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Живые накатывающие волны и блики на океане в нижней трети
+      const seaTop = H * 0.62;
+      for (let i = 0; i < 14; i++) {
+        const flow = (time * 0.2 + i / 14) % 1;
+        const eased = flow * flow;
+        const y = seaTop + eased * (H - seaTop);
+        const alpha = Math.sin(flow * Math.PI) * (0.12 + eased * 0.2);
+
+        ctx.beginPath();
+        for (let x = W * 0.35; x <= W; x += 22) {
+          const wy = y + Math.sin(x * 0.02 + time * 2.2 + i) * (1.5 + eased * 4);
+          if (x === W * 0.35) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = `rgba(145, 225, 255, ${alpha})`;
+        ctx.lineWidth = 1 + eased * 1.4;
+        ctx.stroke();
       }
 
-      gl.uniform2f(uRes, W, H);
-      gl.uniform1f(uTime, time);
-      gl.uniform1f(uScroll, scrollProgress);
-      gl.uniform1f(uFinale, fireworkBoost);
-      gl.uniform3f(uRipple, pointerRipple.x, pointerRipple.y, pointerRipple.t);
+      // 5. Круги на воде при нажатии
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.rx += 2.6;
+        rp.ry += 0.85;
+        rp.alpha *= 0.96;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(114, 232, 245, ${rp.alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        if (rp.alpha < 0.02) ripples.splice(i, 1);
+      }
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      requestAnimationFrame(renderLoop);
+      // 6. Салют
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const f = fireworks[i];
+        f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = f.gold ? `rgba(247, 213, 126, ${f.life})` : `rgba(114, 232, 245, ${f.life})`;
+        ctx.fill();
+        if (f.life <= 0) fireworks.splice(i, 1);
+      }
+
+      requestAnimationFrame(drawLiveOverlay);
     }
-    renderLoop();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-        });
-      },
-      { threshold: 0.14 }
-    );
-    document.querySelectorAll("section").forEach((sec) => observer.observe(sec));
-
-    document.getElementById("ignite-btn").addEventListener("click", function () {
-      isFinaleLit = true;
-      document.getElementById("finale-reveal").classList.add("open");
-      this.textContent = "✦ Якорь в 2027 закреплён";
-      playGuitarNote(329.63);
-      setTimeout(() => playGuitarNote(415.30), 150);
-      setTimeout(() => playGuitarNote(493.88), 300);
-    });
+    drawLiveOverlay();
   </script>
 </body>
 </html>
