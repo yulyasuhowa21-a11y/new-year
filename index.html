@@ -4,23 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Огни 2026 // Курс на 2027</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --bg-deep: #020814;
       --gold: #f7d57e;
-      --gold-warm: #ffbe55;
       --cyan: #72e8f5;
-      --glass: rgba(7, 21, 44, 0.54);
-      --glass-card: rgba(6, 18, 38, 0.62);
-      --border: rgba(145, 205, 255, 0.22);
-      --border-gold: rgba(247, 213, 126, 0.48);
+      --glass: rgba(6, 20, 42, 0.52);
+      --glass-card: rgba(5, 16, 36, 0.62);
+      --border: rgba(145, 205, 255, 0.24);
+      --border-gold: rgba(247, 213, 126, 0.5);
       --text: #f4f8ff;
       --muted: #a6bfd9;
-      --serif: "Cormorant Garamond", Georgia, serif;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
@@ -30,9 +26,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: var(--sans);
@@ -56,7 +50,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, transparent 45%, rgba(1, 5, 14, 0.68) 100%);
+      background: radial-gradient(circle at 50% 42%, transparent 48%, rgba(1, 4, 12, 0.65) 100%);
     }
 
     .top-bar {
@@ -74,7 +68,7 @@
 
     .pill {
       pointer-events: auto;
-      background: rgba(5, 16, 36, 0.64);
+      background: rgba(5, 16, 36, 0.68);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
@@ -108,7 +102,7 @@
     .sound-btn.active {
       border-color: var(--gold);
       color: var(--gold);
-      box-shadow: 0 0 18px rgba(247, 213, 126, 0.28);
+      box-shadow: 0 0 18px rgba(247, 213, 126, 0.32);
     }
 
     .container {
@@ -122,8 +116,8 @@
     section {
       padding: 52px 0;
       opacity: 0;
-      transform: translateY(26px);
-      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(24px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     section.visible {
@@ -143,9 +137,7 @@
       transform: none;
     }
 
-    .hero-top {
-      max-width: 400px;
-    }
+    .hero-top { max-width: 400px; }
 
     .eyebrow {
       font-size: 11.5px;
@@ -153,31 +145,23 @@
       text-transform: uppercase;
       color: var(--gold);
       margin-bottom: 10px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
     .hero h1 {
       font-family: var(--serif);
-      font-size: clamp(44px, 11vw, 62px);
+      font-size: clamp(42px, 10vw, 58px);
       font-weight: 700;
-      line-height: 1.02;
-      letter-spacing: -0.01em;
+      line-height: 1.05;
       margin-bottom: 14px;
       color: #ffffff;
-      text-shadow: 0 6px 28px rgba(2, 10, 26, 0.85);
+      text-shadow: 0 6px 28px rgba(2, 10, 26, 0.9);
     }
 
     .hero p {
       font-size: 15px;
       color: #d6e7fa;
-      text-shadow: 0 2px 12px rgba(2, 8, 20, 0.9);
-    }
-
-    .hero-bottom {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      text-shadow: 0 2px 12px rgba(2, 8, 20, 0.95);
     }
 
     .start-btn {
@@ -193,17 +177,12 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(247, 213, 126, 0.12);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .start-btn:active {
-      transform: scale(0.96);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
     .sec-head {
       margin-bottom: 20px;
-      text-shadow: 0 2px 14px rgba(1, 6, 16, 0.9);
+      text-shadow: 0 2px 14px rgba(1, 6, 16, 0.95);
     }
 
     .sec-num {
@@ -217,9 +196,9 @@
 
     .sec-title {
       font-family: var(--serif);
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.18;
       color: #ffffff;
     }
 
@@ -236,7 +215,7 @@
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 22px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
 
     .wedding-timer {
@@ -248,7 +227,6 @@
       padding: 22px 18px;
       text-align: center;
       margin-bottom: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
     .timer-label {
@@ -274,7 +252,7 @@
 
     .timer-val {
       font-family: var(--serif);
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #ffffff;
@@ -303,20 +281,13 @@
       border-radius: 18px;
       padding: 16px;
       cursor: pointer;
-      transition: border-color 0.25s ease, transform 0.2s ease;
     }
 
-    .stat-tile:active {
-      transform: scale(0.98);
-    }
-
-    .stat-tile.active {
-      border-color: var(--gold);
-    }
+    .stat-tile.active { border-color: var(--gold); }
 
     .stat-num {
       font-family: var(--serif);
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 700;
       color: var(--gold);
       line-height: 1.05;
@@ -324,11 +295,7 @@
       margin-bottom: 4px;
     }
 
-    .stat-name {
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 500;
-    }
+    .stat-name { font-size: 13px; color: var(--text); font-weight: 500; }
 
     .stat-detail {
       font-size: 12.5px;
@@ -339,9 +306,7 @@
       display: none;
     }
 
-    .stat-tile.active .stat-detail {
-      display: block;
-    }
+    .stat-tile.active .stat-detail { display: block; }
 
     .photo-slot {
       width: 100%;
@@ -369,16 +334,8 @@
       object-fit: cover;
     }
 
-    .photo-slot-icon {
-      font-size: 20px;
-      margin-bottom: 6px;
-      color: var(--gold);
-    }
-
-    .photo-slot-caption {
-      font-size: 12px;
-      letter-spacing: 0.04em;
-    }
+    .photo-slot-icon { font-size: 20px; margin-bottom: 6px; color: var(--gold); }
+    .photo-slot-caption { font-size: 12px; letter-spacing: 0.04em; }
 
     .route-list {
       position: relative;
@@ -393,7 +350,6 @@
       position: relative;
       background: var(--glass);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px 18px;
@@ -411,100 +367,30 @@
       box-shadow: 0 0 12px var(--gold);
     }
 
-    .route-place {
-      font-family: var(--serif);
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .route-place { font-family: var(--serif); font-size: 20px; font-weight: 700; color: #ffffff; }
+    .route-note { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
 
-    .route-note {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .events-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .event-date {
-      font-size: 11px;
-      color: var(--gold);
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-      display: block;
-    }
-
-    .event-title {
-      font-family: var(--serif);
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
+    .events-stack { display: flex; flex-direction: column; gap: 16px; }
+    .event-date { font-size: 11px; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px; display: block; }
+    .event-title { font-family: var(--serif); font-size: 22px; font-weight: 700; margin-bottom: 8px; }
 
     .guitar-box {
       background: var(--glass-card);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-gold);
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 14px;
     }
 
-    .guitar-hint {
-      font-size: 11.5px;
-      color: var(--gold);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
-      text-align: center;
-    }
+    .guitar-hint { font-size: 11.5px; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; text-align: center; }
+    .strings-wrap { display: flex; flex-direction: column; gap: 13px; padding: 6px 0; }
+    .guitar-string { height: 20px; display: flex; align-items: center; cursor: pointer; position: relative; }
+    .string-line { width: 100%; height: 1.5px; background: linear-gradient(90deg, rgba(247, 213, 126, 0.28), #ffe9a8, rgba(247, 213, 126, 0.28)); border-radius: 2px; }
+    .guitar-string.plucked .string-line { animation: vibrate 0.45s ease; box-shadow: 0 0 12px var(--gold); }
+    .string-note { position: absolute; right: 4px; font-size: 10.5px; color: var(--muted); }
 
-    .strings-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      padding: 6px 0;
-    }
-
-    .guitar-string {
-      height: 20px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .string-line {
-      width: 100%;
-      height: 1.5px;
-      background: linear-gradient(90deg, rgba(247, 213, 126, 0.28), #ffe9a8, rgba(247, 213, 126, 0.28));
-      border-radius: 2px;
-    }
-
-    .guitar-string.plucked .string-line {
-      animation: vibrate 0.45s ease;
-      box-shadow: 0 0 12px var(--gold);
-    }
-
-    .string-note {
-      position: absolute;
-      right: 4px;
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .culture-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .culture-list { display: flex; flex-direction: column; gap: 10px; }
     .culture-row {
       display: flex;
       justify-content: space-between;
@@ -517,21 +403,9 @@
       border-radius: 14px;
       font-size: 14px;
     }
+    .culture-cat { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); white-space: nowrap; }
 
-    .culture-cat {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-
-    .german-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .german-grid { display: flex; flex-direction: column; gap: 12px; }
     .german-card {
       background: var(--glass);
       backdrop-filter: blur(12px);
@@ -539,52 +413,15 @@
       border-radius: 18px;
       padding: 16px 18px;
       cursor: pointer;
-      transition: border-color 0.25s ease;
     }
+    .german-card.open { border-color: var(--gold); }
+    .german-top { display: flex; justify-content: space-between; align-items: center; }
+    .german-word { font-family: var(--serif); font-size: 24px; font-style: italic; font-weight: 700; color: var(--gold); }
+    .german-toggle { font-size: 11.5px; color: var(--cyan); letter-spacing: 0.06em; }
+    .german-story { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(145, 205, 255, 0.16); font-size: 14px; color: var(--text); }
+    .german-card.open .german-story { display: block; }
 
-    .german-card.open {
-      border-color: var(--gold);
-    }
-
-    .german-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .german-word {
-      font-family: var(--serif);
-      font-size: 24px;
-      font-style: italic;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .german-toggle {
-      font-size: 11.5px;
-      color: var(--cyan);
-      letter-spacing: 0.06em;
-    }
-
-    .german-story {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(145, 205, 255, 0.16);
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    .german-card.open .german-story {
-      display: block;
-    }
-
-    .caps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
+    .caps-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .cap-item {
       background: var(--glass);
       backdrop-filter: blur(12px);
@@ -593,14 +430,8 @@
       padding: 16px 14px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.25s ease;
     }
-
-    .cap-item.flipped {
-      border-color: var(--gold);
-      background: rgba(8, 26, 56, 0.76);
-    }
-
+    .cap-item.flipped { border-color: var(--gold); background: rgba(8, 26, 56, 0.76); }
     .cap-circle {
       width: 58px;
       height: 58px;
@@ -612,26 +443,10 @@
       align-items: center;
       justify-content: center;
       font-size: 20px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
-
-    .cap-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .cap-desc {
-      display: none;
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.45;
-    }
-
-    .cap-item.flipped .cap-desc {
-      display: block;
-    }
+    .cap-title { font-size: 13.5px; font-weight: 600; color: #ffffff; }
+    .cap-desc { display: none; font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    .cap-item.flipped .cap-desc { display: block; }
 
     .finale-section {
       min-height: 92vh;
@@ -675,11 +490,6 @@
       cursor: pointer;
       box-shadow: 0 10px 30px rgba(247, 213, 126, 0.38);
       margin-top: 14px;
-      transition: transform 0.2s ease;
-    }
-
-    .anchor-cta:active {
-      transform: scale(0.96);
     }
 
     .finale-reveal {
@@ -691,9 +501,7 @@
       animation: fadeUp 0.8s ease forwards;
     }
 
-    .finale-reveal.open {
-      display: block;
-    }
+    .finale-reveal.open { display: block; }
 
     .voucher-box {
       margin-top: 14px;
@@ -705,25 +513,12 @@
       font-size: 13.5px;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    @keyframes vibrate {
-      0%, 100% { transform: translateY(0); }
-      25% { transform: translateY(-2.5px); }
-      50% { transform: translateY(2.5px); }
-      75% { transform: translateY(-1.5px); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes vibrate { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-2.5px); } 50% { transform: translateY(2.5px); } 75% { transform: translateY(-1.5px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body>
+  <body>
 
   <canvas id="scene-canvas"></canvas>
   <div class="vignette"></div>
@@ -962,11 +757,7 @@
     CHRONICLE_DATA.stats.forEach((s) => {
       const tile = document.createElement("div");
       tile.className = "stat-tile";
-      tile.innerHTML = `
-        <span class="stat-num">${s.num}</span>
-        <span class="stat-name">${s.name}</span>
-        <div class="stat-detail">${s.detail}</div>
-      `;
+      tile.innerHTML = `<span class="stat-num">${s.num}</span><span class="stat-name">${s.name}</span><div class="stat-detail">${s.detail}</div>`;
       tile.addEventListener("click", () => tile.classList.toggle("active"));
       statsGrid.appendChild(tile);
     });
@@ -987,15 +778,7 @@
     CHRONICLE_DATA.events.forEach((ev) => {
       const card = document.createElement("article");
       card.className = "glass-card";
-      card.innerHTML = `
-        <span class="event-date">${ev.date}</span>
-        <h3 class="event-title">${ev.title}</h3>
-        <p>${ev.text}</p>
-        <div class="photo-slot">
-          <span class="photo-slot-icon">✦</span>
-          <span class="photo-slot-caption">${ev.photoCaption}</span>
-        </div>
-      `;
+      card.innerHTML = `<span class="event-date">${ev.date}</span><h3 class="event-title">${ev.title}</h3><p>${ev.text}</p><div class="photo-slot"><span class="photo-slot-icon">✦</span><span class="photo-slot-caption">${ev.photoCaption}</span></div>`;
       eventsStack.appendChild(card);
     });
 
@@ -1011,13 +794,7 @@
     CHRONICLE_DATA.germanWords.forEach((g) => {
       const card = document.createElement("div");
       card.className = "german-card";
-      card.innerHTML = `
-        <div class="german-top">
-          <span class="german-word">${g.word}</span>
-          <span class="german-toggle">Перевод →</span>
-        </div>
-        <div class="german-story">${g.story}</div>
-      `;
+      card.innerHTML = `<div class="german-top"><span class="german-word">${g.word}</span><span class="german-toggle">Перевод →</span></div><div class="german-story">${g.story}</div>`;
       card.addEventListener("click", () => card.classList.toggle("open"));
       germanGrid.appendChild(card);
     });
@@ -1026,11 +803,7 @@
     CHRONICLE_DATA.caps.forEach((cap) => {
       const item = document.createElement("div");
       item.className = "cap-item";
-      item.innerHTML = `
-        <div class="cap-circle">${cap.icon}</div>
-        <div class="cap-title">${cap.title}</div>
-        <div class="cap-desc">${cap.desc}</div>
-      `;
+      item.innerHTML = `<div class="cap-circle">${cap.icon}</div><div class="cap-title">${cap.title}</div><div class="cap-desc">${cap.desc}</div>`;
       item.addEventListener("click", () => item.classList.toggle("flipped"));
       capsGrid.appendChild(item);
     });
@@ -1044,8 +817,7 @@
 
     const weddingTimestamp = new Date(CHRONICLE_DATA.weddingDateISO).getTime();
     function updateWeddingTimer() {
-      const now = Date.now();
-      const diff = Math.max(0, now - weddingTimestamp);
+      const diff = Math.max(0, Date.now() - weddingTimestamp);
       document.getElementById("t-days").textContent = Math.floor(diff / 86400000);
       document.getElementById("t-hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
       document.getElementById("t-mins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
@@ -1057,11 +829,12 @@
     let audioCtx = null;
     let isSoundOn = false;
     let oceanGain = null;
+    let waveLfoTimer = null;
 
     function ensureAudio() {
       if (audioCtx) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const bufSize = 2 * audioCtx.sampleRate;
+      const bufSize = 3 * audioCtx.sampleRate;
       const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0;
@@ -1070,7 +843,7 @@
         b0 = 0.99765 * b0 + w * 0.099046;
         b1 = 0.96300 * b1 + w * 0.2965164;
         b2 = 0.57000 * b2 + w * 1.0526913;
-        data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.08;
+        data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.09;
       }
       const noise = audioCtx.createBufferSource();
       noise.buffer = buf;
@@ -1078,7 +851,7 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 300;
+      filter.frequency.value = 360;
 
       oceanGain = audioCtx.createGain();
       oceanGain.gain.value = 0;
@@ -1087,6 +860,16 @@
       filter.connect(oceanGain);
       oceanGain.connect(audioCtx.destination);
       noise.start(0);
+
+      // Плавный ритм накатывающих волн прибоя
+      let phase = 0;
+      waveLfoTimer = setInterval(() => {
+        if (!isSoundOn || !oceanGain) return;
+        phase += 0.12;
+        const surf = 0.35 + 0.32 * Math.sin(phase);
+        oceanGain.gain.setTargetAtTime(surf, audioCtx.currentTime, 0.3);
+        filter.frequency.setTargetAtTime(260 + 180 * (0.5 + 0.5 * Math.sin(phase)), audioCtx.currentTime, 0.3);
+      }, 250);
     }
 
     function playGuitarNote(freq) {
@@ -1111,7 +894,7 @@
       isSoundOn = !isSoundOn;
       soundBtn.textContent = isSoundOn ? "Океан: Вкл" : "Океан: Выкл";
       soundBtn.classList.toggle("active", isSoundOn);
-      oceanGain.gain.setTargetAtTime(isSoundOn ? 0.5 : 0, audioCtx.currentTime, 0.4);
+      if (!isSoundOn) oceanGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
     });
 
     const tuning = [
@@ -1140,9 +923,11 @@
 
     const canvas = document.getElementById("scene-canvas");
     const ctx = canvas.getContext("2d");
-    let W, H;
+    let W = 0, H = 0;
     let stars = [];
     let constellations = [];
+    let shootingStars = [];
+    let ripples = [];
     let fireworks = [];
     let time = 0;
     let scrollProgress = 0;
@@ -1152,12 +937,13 @@
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
 
-      stars = Array.from({ length: 165 }, () => ({
+      stars = Array.from({ length: 180 }, () => ({
         x: Math.random() * W,
         y: Math.random() * (H * 0.62),
-        r: Math.random() * 1.7 + 0.35,
+        r: Math.random() * 1.8 + 0.35,
         phase: Math.random() * Math.PI * 2,
-        gold: Math.random() > 0.74
+        speed: 0.015 + Math.random() * 0.03,
+        gold: Math.random() > 0.72
       }));
 
       constellations = [
@@ -1185,6 +971,12 @@
     }
     window.addEventListener("resize", initScene);
     initScene();
+
+    window.addEventListener("pointerdown", (e) => {
+      if (e.clientY > H * 0.58) {
+        ripples.push({ x: e.clientX, y: e.clientY, rx: 6, ry: 2, alpha: 0.75 });
+      }
+    });
 
     window.addEventListener("scroll", () => {
       const maxS = document.documentElement.scrollHeight - window.innerHeight;
@@ -1222,7 +1014,7 @@
       ctx.scale(scale, scale);
 
       const beamAngle = Math.sin(time * 0.55) * 0.35 - 0.18;
-      const beamIntensity = isFinaleLit ? 0.52 : 0.26 + scrollProgress * 0.18;
+      const beamIntensity = isFinaleLit ? 0.55 : 0.28 + scrollProgress * 0.18;
       ctx.save();
       ctx.translate(0, -142);
       ctx.rotate(beamAngle);
@@ -1262,7 +1054,7 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(114, 232, 245, 0.28)";
+      ctx.strokeStyle = "rgba(114, 232, 245, 0.32)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(-125, 34);
@@ -1344,14 +1136,14 @@
       ];
 
       bulbs.forEach((b, idx) => {
-        const twinkle = 0.65 + 0.35 * Math.sin(time * 3.2 + idx);
-        const radius = isFinaleLit ? 2.8 : 2.1;
+        const twinkle = 0.55 + 0.45 * Math.sin(time * 3.5 + idx);
+        const radius = isFinaleLit ? 2.9 : 2.2;
         ctx.beginPath();
         ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = b.c;
         ctx.globalAlpha = twinkle;
         ctx.shadowColor = b.c;
-        ctx.shadowBlur = isFinaleLit ? 12 : 7;
+        ctx.shadowBlur = isFinaleLit ? 14 : 8;
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -1364,6 +1156,7 @@
       time += 0.016;
       const horizonY = H * 0.60;
 
+      // 1. Ночное звёздное небо
       const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
       skyGrad.addColorStop(0, "#010510");
       skyGrad.addColorStop(0.55, "#051736");
@@ -1378,22 +1171,48 @@
       ctx.fillStyle = glowGrad;
       ctx.fillRect(0, 0, W, horizonY);
 
+      // 2. Мерцающие звёзды (загораются и тухнут)
       stars.forEach((st) => {
-        st.phase += 0.022;
-        const alpha = 0.35 + 0.65 * Math.sin(st.phase);
+        st.phase += st.speed;
+        const alpha = 0.15 + 0.85 * Math.pow(0.5 + 0.5 * Math.sin(st.phase), 2);
         ctx.beginPath();
         ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
         ctx.fillStyle = st.gold ? `rgba(247, 213, 126, ${alpha})` : `rgba(225, 242, 255, ${alpha})`;
         ctx.fill();
       });
 
+      // Случайные падающие новогодние звёзды
+      if (Math.random() < 0.012 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * W * 0.8,
+          y: Math.random() * horizonY * 0.4,
+          vx: 5 + Math.random() * 4,
+          vy: 2 + Math.random() * 2,
+          life: 1
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        ss.x += ss.vx;
+        ss.y += ss.vy;
+        ss.life -= 0.025;
+        ctx.strokeStyle = `rgba(255, 232, 163, ${ss.life})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(ss.x - ss.vx * 6, ss.y - ss.vy * 6);
+        ctx.stroke();
+        if (ss.life <= 0) shootingStars.splice(i, 1);
+      }
+
+      // 3. Созвездия
       constellations.forEach((poly) => {
         ctx.strokeStyle = "rgba(247, 213, 126, 0.32)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         poly.forEach((pt, idx) => {
           if (idx === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
+           else ctx.lineTo(pt.x, pt.y);
         });
         ctx.stroke();
 
@@ -1415,20 +1234,42 @@
       ctx.fillStyle = seaGrad;
       ctx.fillRect(0, horizonY, W, H - horizonY);
 
-      const beamReflectX = (W > 600 ? W * 0.64 : W * 0.68) - 45 + Math.sin(time * 0.55) * 40;
-      for (let i = 0; i < 26; i++) {
-        const progress = i / 26;
-        const y = horizonY + 6 + progress * (H - horizonY);
-        const waveW = 18 + progress * 110 + Math.sin(time * 2 + i * 0.7) * 18;
-        const xShift = Math.sin(time * 1.4 + i * 0.5) * 16;
+      const lxPos = W > 600 ? W * 0.64 : W * 0.68;
+      const beamReflectX = lxPos - 45 + Math.sin(time * 0.55) * 40;
 
-        ctx.fillStyle = `rgba(247, 213, 126, ${(1 - progress * 0.55) * 0.14})`;
-        ctx.fillRect(beamReflectX - waveW / 2 + xShift, y, waveW, 1.8);
+      for (let wIdx = 0; wIdx < 16; wIdx++) {
+        const flow = (time * 0.22 + wIdx / 16) % 1;
+        const eased = flow * flow;
+        const yBase = horizonY + 8 + eased * (H - horizonY);
+        const amp = 2 + eased * 6;
+        const alpha = Math.sin(flow * Math.PI) * (0.14 + eased * 0.22);
 
-        const fullWaveW = 60 + progress * 180;
-        const fullX = ((i * 137) % W) + Math.cos(time + i) * 20;
-        ctx.fillStyle = `rgba(114, 232, 245, ${0.05 + progress * 0.04})`;
-        ctx.fillRect(fullX - fullWaveW / 2, y + 3, fullWaveW, 1.2);
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const wy = yBase + Math.sin(x * 0.015 + time * 2.1 + wIdx) * amp;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = `rgba(135, 215, 255, ${alpha})`;
+        ctx.lineWidth = 1 + eased * 1.5;
+        ctx.stroke();
+
+        const glintW = 24 + eased * 120;
+        ctx.fillStyle = `rgba(247, 213, 126, ${alpha * 0.9})`;
+        ctx.fillRect(beamReflectX - glintW / 2 + Math.sin(time + wIdx) * 14, yBase - 1, glintW, 1.8);
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.rx += 2.6;
+        rp.ry += 0.85;
+        rp.alpha *= 0.96;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(114, 232, 245, ${rp.alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        if (rp.alpha < 0.02) ripples.splice(i, 1);
       }
 
       drawLighthouseAndCliff(horizonY);
