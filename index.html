@@ -445,6 +445,25 @@
       font-size: 15px;
       cursor: pointer;
     }
+    /* Эффект проявления из звёздной пыли при свайпе */
+    .swipe-slide {
+      opacity: 0.25;
+      transform: scale(0.92);
+      filter: blur(5px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+    }
+    .swipe-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+    .swipe-slide.is-active .swipe-big-num {
+      animation: stardustGlow 0.85s ease forwards;
+    }
+    @keyframes stardustGlow {
+      0% { text-shadow: 0 0 36px rgba(255, 232, 163, 0.95), 0 0 60px rgba(247, 213, 126, 0.7); letter-spacing: 0.06em; }
+      100% { text-shadow: 0 4px 20px rgba(247, 213, 126, 0.3); letter-spacing: normal; }
+    }
 
     @keyframes gentlePan {
       from { transform: scale(1.0) translate(0, 0); }
@@ -747,12 +766,22 @@
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
 
+      function updateActiveSlideVisual() {
+      document.querySelectorAll("#swipe-track .swipe-slide").forEach((sl, idx) => {
+        sl.classList.toggle("is-active", idx === currentSlideIdx);
+      });
+      document.querySelectorAll("#swipe-dots .s-dot").forEach((d, idx) => {
+        d.classList.toggle("active", idx === currentSlideIdx);
+      });
+    }
+
     function initSwipeCarousel() {
       const vp = document.getElementById("swipe-viewport");
       const track = document.getElementById("swipe-track");
       if (!vp || !track) return;
       currentSlideIdx = 0;
       totalSlidesCount = track.children.length;
+      requestAnimationFrame(updateActiveSlideVisual);
 
       let startX = 0;
       vp.addEventListener("touchstart", (e) => {
@@ -772,10 +801,9 @@
       if (!track) return;
       currentSlideIdx = Math.max(0, Math.min(totalSlidesCount - 1, currentSlideIdx + step));
       track.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
-      document.querySelectorAll("#swipe-dots .s-dot").forEach((d, idx) => {
-        d.classList.toggle("active", idx === currentSlideIdx);
-      });
+      updateActiveSlideVisual();
     }
+
     function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
     function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
     function celebrateOutside() { closeModal(); exitLighthouse(); setTimeout(() => launchFireworks(), 500); }
