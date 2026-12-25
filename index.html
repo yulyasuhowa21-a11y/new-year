@@ -44,6 +44,103 @@
       opacity: 0;
       pointer-events: none;
     }
+    #exterior-view.zoom-sky {
+      transform-origin: 78% 18%;
+      transform: scale(2.1);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #exterior-view.zoom-ocean {
+      transform-origin: 72% 88%;
+      transform: scale(2.1);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Полноэкранные миры Неба и Глубины океана */
+    .immersive-realm {
+      position: fixed; inset: 0;
+      z-index: 32;
+      display: flex; flex-direction: column;
+      padding: 20px 18px 28px;
+      opacity: 0; pointer-events: none;
+      transform: scale(0.96);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .immersive-realm.active {
+      opacity: 1; pointer-events: auto; transform: scale(1);
+    }
+
+    /* Мир Неба («Мгновения») */
+    #sky-view {
+      background: radial-gradient(circle at 65% 20%, #163366 0%, #07142b 55%, #030916 100%);
+    }
+    .sky-aurora {
+      position: absolute; inset: -20%;
+      background: radial-gradient(ellipse at 30% 30%, rgba(114, 232, 245, 0.14), transparent 55%),
+                  radial-gradient(ellipse at 75% 60%, rgba(247, 213, 126, 0.12), transparent 55%);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translate(-4%, -3%) rotate(-2deg); }
+      100% { transform: translate(4%, 3%) rotate(2deg); }
+    }
+
+    /* Мир Океана («Путешествия») */
+    #ocean-view {
+      background: radial-gradient(circle at 50% 0%, #13547a 0%, #082947 48%, #031124 100%);
+    }
+    .water-rays {
+      position: absolute; top: -10%; left: -10%; right: -10%; height: 75%;
+      background: repeating-linear-gradient(
+        102deg,
+        rgba(114, 232, 245, 0.08) 0px,
+        rgba(114, 232, 245, 0.08) 28px,
+        transparent 28px,
+        transparent 76px
+      );
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+      animation: raysSway 9s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes raysSway {
+      0% { transform: translateX(-3%) skewX(-3deg); }
+      100% { transform: translateX(3%) skewX(3deg); }
+    }
+    .ocean-bubble {
+      position: absolute; bottom: -20px;
+      border-radius: 50%;
+      border: 1px solid rgba(185, 244, 255, 0.45);
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(114,232,245,0.08));
+      pointer-events: none;
+      animation: bubbleRise linear infinite;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.6; }
+      100% { transform: translateY(-105vh) translateX(18px); opacity: 0; }
+    }
+
+    .realm-center {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2;
+    }
+    .realm-card {
+      background: rgba(8, 23, 48, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 26px 18px 20px;
+      width: 100%; max-width: 440px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
 
     .bg-art {
       position: absolute;
@@ -525,15 +622,39 @@
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
 
-     <div class="hotspot" style="top: 89%; left: 71%;" onclick="openModal('routes')">
+        <div class="hotspot" style="top: 89%; left: 71%;" onclick="enterRealm('ocean')">
       <div class="hotspot-ring">✦</div>
-      <span class="hotspot-label">Путешествия года →</span>
+      <span class="hotspot-label">Путешествия →</span>
     </div>
 
-    <div class="hotspot" style="top: 19%; left: 77%;" onclick="openModal('moments')">
+    <div class="hotspot" style="top: 19%; left: 77%;" onclick="enterRealm('sky')">
       <div class="hotspot-ring">✦</div>
-      <span class="hotspot-label">Мгновения года →</span>
+      <span class="hotspot-label">Мгновения →</span>
     </div>
+  </div>
+
+  <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
+  <div id="sky-view" class="immersive-realm">
+    <div class="sky-aurora"></div>
+    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-btn" onclick="exitRealm('sky')">← Назад к маяку</button>
+    </div>
+    <div class="realm-center">
+      <div class="realm-card" id="sky-card-container"></div>
+    </div>
+  </div>
+
+  <!-- МИР 2: ГЛУБИНА ОКЕАНА («ПУТЕШЕСТВИЯ») -->
+  <div id="ocean-view" class="immersive-realm">
+    <div class="water-rays"></div>
+    <div id="ocean-bubbles-layer"></div>
+    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-btn" onclick="exitRealm('ocean')">← Назад к маяку</button>
+    </div>
+    <div class="realm-center">
+      <div class="realm-card" id="ocean-card-container"></div>
+    </div>
+  </div>
 
   <div id="interior-view">
     <div class="interior-top">
@@ -640,6 +761,76 @@
     </div>
   </div>
   <script>
+        let realmAudioNodes = [];
+
+    function stopRealmSound() {
+      realmAudioNodes.forEach((n) => {
+        try { n.stop(); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      });
+      realmAudioNodes = [];
+    }
+
+    function startRealmSound(realmType) {
+      unlockAudio();
+      stopRealmSound();
+      if (!audioCtx) return;
+
+      if (oceanAudio && !oceanAudio.paused) oceanAudio.pause();
+
+      if (realmType === "sky") {
+        const freqs = [220, 277.18, 329.63, 440];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.value = f;
+          gain.gain.value = 0.018;
+
+          lfo.frequency.value = 0.12 + idx * 0.05;
+          lfoGain.gain.value = 0.012;
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start();
+          lfo.start();
+          realmAudioNodes.push(osc, lfo);
+        });
+      } else if (realmType === "ocean") {
+        const bufSize = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 2.8;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        noise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 180;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.22;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+        realmAudioNodes.push(noise);
+      }
+    }
     const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
       stats: [
@@ -723,6 +914,76 @@
     function exitLighthouse() {
       document.getElementById("interior-view").classList.remove("active");
       setTimeout(() => document.getElementById("exterior-view").classList.remove("zoomed-in"), 200);
+    }
+    function buildSwipeDeckHTML(deckKey) {
+      const deck = WORLD_DATA[deckKey];
+      const allSlides = [
+        `<div class="swipe-slide"><p class="swipe-intro-text">${deck.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
+        ...deck.slides.map((s) => `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`)
+      ];
+      return `
+        <div class="swipe-viewport" id="swipe-viewport">
+          <div class="swipe-track" id="swipe-track">
+            ${allSlides.join("")}
+          </div>
+        </div>
+        <div class="swipe-controls">
+          <div class="swipe-dots" id="swipe-dots">
+            ${allSlides.map((_, idx) => `<span class="s-dot ${idx === 0 ? "active" : ""}"></span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function initOceanBubbles() {
+      const layer = document.getElementById("ocean-bubbles-layer");
+      if (!layer || layer.children.length > 0) return;
+      for (let i = 0; i < 22; i++) {
+        const b = document.createElement("span");
+        b.className = "ocean-bubble";
+        const sz = (4 + Math.random() * 10).toFixed(0);
+        b.style.width = sz + "px";
+        b.style.height = sz + "px";
+        b.style.left = (Math.random() * 100).toFixed(1) + "%";
+        b.style.animationDuration = (6 + Math.random() * 8).toFixed(1) + "s";
+        b.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
+        layer.appendChild(b);
+      }
+    }
+
+    function enterRealm(realm) {
+      const ext = document.getElementById("exterior-view");
+      if (realm === "sky") {
+        document.getElementById("sky-card-container").innerHTML = buildSwipeDeckHTML("moments");
+        ext.classList.add("zoom-sky");
+        setTimeout(() => {
+          document.getElementById("sky-view").classList.add("active");
+          initSwipeCarousel();
+        }, 420);
+        startRealmSound("sky");
+      } else if (realm === "ocean") {
+        initOceanBubbles();
+        document.getElementById("ocean-card-container").innerHTML = buildSwipeDeckHTML("routes");
+        ext.classList.add("zoom-ocean");
+        setTimeout(() => {
+          document.getElementById("ocean-view").classList.add("active");
+          initSwipeCarousel();
+        }, 420);
+        startRealmSound("ocean");
+      }
+    }
+
+    function exitRealm(realm) {
+      stopRealmSound();
+      if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
+      const ext = document.getElementById("exterior-view");
+      if (realm === "sky") {
+        document.getElementById("sky-view").classList.remove("active");
+        ext.classList.remove("zoom-sky");
+      } else if (realm === "ocean") {
+        document.getElementById("ocean-view").classList.remove("active");
+        ext.classList.remove("zoom-ocean");
+      }
     }
 
     function switchRoom(roomId, btn) {
@@ -812,8 +1073,8 @@
     let totalSlidesCount = 0;
 
       function spawnCardStardust() {
-      const card = document.querySelector(".modal-card");
-      if (!card) return;
+const card = document.querySelector(".immersive-realm.active .realm-card") || document.querySelector(".modal-card");
+        if (!card) return;
       const rect = card.getBoundingClientRect();
       const cx = rect.width * 0.5;
       const cy = rect.height * 0.40;
