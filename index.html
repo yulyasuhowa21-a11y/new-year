@@ -74,55 +74,67 @@
 
     /* Мир Неба («Мгновения») */
     #sky-view {
-      background: radial-gradient(circle at 65% 20%, #163366 0%, #07142b 55%, #030916 100%);
+      background: radial-gradient(circle at 50% 15%, #163264 0%, #061229 52%, #020612 100%);
     }
     .sky-aurora {
-      position: absolute; inset: -20%;
-      background: radial-gradient(ellipse at 30% 30%, rgba(114, 232, 245, 0.14), transparent 55%),
-                  radial-gradient(ellipse at 75% 60%, rgba(247, 213, 126, 0.12), transparent 55%);
+      position: absolute; inset: -25%;
+      background:
+        radial-gradient(ellipse at 25% 25%, rgba(114, 232, 245, 0.16), transparent 50%),
+        radial-gradient(ellipse at 75% 35%, rgba(247, 213, 126, 0.15), transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(110, 140, 255, 0.12), transparent 55%);
       animation: auroraDrift 14s ease-in-out infinite alternate;
       pointer-events: none;
+    }
+    .sky-star {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: starTwinkle ease-in-out infinite alternate;
+    }
+    @keyframes starTwinkle {
+      0% { opacity: 0.15; transform: scale(0.8); }
+      100% { opacity: 0.95; transform: scale(1.25); }
     }
     @keyframes auroraDrift {
       0% { transform: translate(-4%, -3%) rotate(-2deg); }
       100% { transform: translate(4%, 3%) rotate(2deg); }
     }
 
-    /* Мир Океана («Путешествия») */
+    /* Мир Океана («Путешествия») — глубокая живая вода */
     #ocean-view {
-      background: radial-gradient(circle at 50% 0%, #13547a 0%, #082947 48%, #031124 100%);
+      background: linear-gradient(180deg, #16668f 0%, #0a3c63 32%, #041d3b 72%, #020d1f 100%);
     }
-    .water-rays {
-      position: absolute; top: -10%; left: -10%; right: -10%; height: 75%;
-      background: repeating-linear-gradient(
-        102deg,
-        rgba(114, 232, 245, 0.08) 0px,
-        rgba(114, 232, 245, 0.08) 28px,
-        transparent 28px,
-        transparent 76px
+    .water-caustics {
+      position: absolute; inset: -20%;
+      background:
+        radial-gradient(ellipse at 30% 15%, rgba(135, 242, 255, 0.22), transparent 45%),
+        radial-gradient(ellipse at 72% 28%, rgba(72, 202, 228, 0.18), transparent 48%),
+        radial-gradient(ellipse at 45% 65%, rgba(18, 118, 168, 0.22), transparent 55%);
+      filter: blur(18px);
+      animation: waterDrift 10s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .water-waves-layer {
+      position: absolute; inset: -15%;
+      background: repeating-radial-gradient(
+        circle at 50% -15%,
+        rgba(145, 238, 255, 0.07) 0px,
+        rgba(145, 238, 255, 0.07) 18px,
+        transparent 18px,
+        transparent 46px
       );
-      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
-      animation: raysSway 9s ease-in-out infinite alternate;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 75%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 75%);
+      animation: waterPulse 8s ease-in-out infinite alternate;
       pointer-events: none;
     }
-    @keyframes raysSway {
-      0% { transform: translateX(-3%) skewX(-3deg); }
-      100% { transform: translateX(3%) skewX(3deg); }
+    @keyframes waterDrift {
+      0% { transform: translate(-4%, -2%) scale(1); }
+      100% { transform: translate(4%, 3%) scale(1.06); }
     }
-    .ocean-bubble {
-      position: absolute; bottom: -20px;
-      border-radius: 50%;
-      border: 1px solid rgba(185, 244, 255, 0.45);
-      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(114,232,245,0.08));
-      pointer-events: none;
-      animation: bubbleRise linear infinite;
-    }
-    @keyframes bubbleRise {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.6; }
-      100% { transform: translateY(-105vh) translateX(18px); opacity: 0; }
+    @keyframes waterPulse {
+      0% { transform: scale(1) translateY(0); opacity: 0.7; }
+      100% { transform: scale(1.07) translateY(12px); opacity: 1; }
     }
 
     .realm-center {
@@ -633,29 +645,7 @@
     </div>
   </div>
 
-  <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
-  <div id="sky-view" class="immersive-realm">
-    <div class="sky-aurora"></div>
-    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
-      <button class="back-outside" onclick="exitRealm('sky')">← Назад к маяку</button>
-    </div>
-    <div class="realm-center">
-      <div class="realm-card" id="sky-card-container"></div>
-    </div>
-  </div>
-
-  <!-- МИР 2: ГЛУБИНА ОКЕАНА («ПУТЕШЕСТВИЯ») -->
-  <div id="ocean-view" class="immersive-realm">
-    <div class="water-rays"></div>
-    <div id="ocean-bubbles-layer"></div>
-    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
-      <button class="back-outside" onclick="exitRealm('ocean')">← Назад к маяку</button>
-    </div>
-    <div class="realm-center">
-      <div class="realm-card" id="ocean-card-container"></div>
-    </div>
-  </div>
-
+ <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
   <div id="interior-view">
     <div class="interior-top">
       <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);">Внутри маяка</span>
@@ -935,25 +925,53 @@
       `;
     }
 
+       let inSubView = false;
+
+    function initSkyStars() {
+      const layer = document.getElementById("sky-stars-layer");
+      if (!layer || layer.children.length > 0) return;
+      for (let i = 0; i < 65; i++) {
+        const s = document.createElement("span");
+        s.className = "sky-star";
+        const sz = (1.5 + Math.random() * 2.5).toFixed(1);
+        s.style.width = sz + "px";
+        s.style.height = sz + "px";
+        s.style.left = (Math.random() * 100).toFixed(1) + "%";
+        s.style.top = (Math.random() * 100).toFixed(1) + "%";
+        const isGold = Math.random() > 0.4;
+        s.style.background = isGold ? "#ffe69c" : "#d8f3ff";
+        s.style.boxShadow = isGold ? "0 0 8px #f7d57e" : "0 0 6px #72e8f5";
+        s.style.animationDuration = (1.4 + Math.random() * 2.6).toFixed(1) + "s";
+        s.style.animationDelay = (-Math.random() * 3).toFixed(1) + "s";
+        layer.appendChild(s);
+      }
+    }
+
     function initOceanBubbles() {
       const layer = document.getElementById("ocean-bubbles-layer");
       if (!layer || layer.children.length > 0) return;
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 28; i++) {
         const b = document.createElement("span");
         b.className = "ocean-bubble";
-        const sz = (4 + Math.random() * 10).toFixed(0);
+        const sz = (4 + Math.random() * 11).toFixed(0);
         b.style.width = sz + "px";
         b.style.height = sz + "px";
         b.style.left = (Math.random() * 100).toFixed(1) + "%";
-        b.style.animationDuration = (6 + Math.random() * 8).toFixed(1) + "s";
+        b.style.animationDuration = (5 + Math.random() * 7).toFixed(1) + "s";
         b.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
         layer.appendChild(b);
       }
     }
 
     function enterRealm(realm) {
+      inSubView = true;
       const ext = document.getElementById("exterior-view");
+      // Очищаем оба контейнера перед открытием, чтобы не было дубликатов при повторном входе
+      document.getElementById("sky-card-container").innerHTML = "";
+      document.getElementById("ocean-card-container").innerHTML = "";
+
       if (realm === "sky") {
+        initSkyStars();
         document.getElementById("sky-card-container").innerHTML = buildSwipeDeckHTML("moments");
         ext.classList.add("zoom-sky");
         setTimeout(() => {
@@ -974,6 +992,7 @@
     }
 
     function exitRealm(realm) {
+      inSubView = false;
       stopRealmSound();
       if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
       const ext = document.getElementById("exterior-view");
@@ -984,6 +1003,10 @@
         document.getElementById("ocean-view").classList.remove("active");
         ext.classList.remove("zoom-ocean");
       }
+      setTimeout(() => {
+        document.getElementById("sky-card-container").innerHTML = "";
+        document.getElementById("ocean-card-container").innerHTML = "";
+      }, 600);
     }
 
     function switchRoom(roomId, btn) {
@@ -1159,7 +1182,7 @@ const card = document.querySelector(".immersive-realm.active .realm-card") || do
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume();
       }
-      if (isSoundOn && oceanAudio && oceanAudio.paused) {
+         if (!inSubView && isSoundOn && oceanAudio && oceanAudio.paused) {
         oceanAudio.play().then(() => {
           audioUnlocked = true;
         }).catch(() => {});
