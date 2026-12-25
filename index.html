@@ -383,7 +383,7 @@
       <span class="dot-pulse"></span>
       <span>31.12.2026 // Маяк 2027</span>
     </div>
-    <button class="pill pill-btn" id="sound-btn">Океан: Выкл</button>
+    <button class="pill pill-btn active" id="sound-btn">Океан: Вкл</button>
   </header>
 
   <div id="exterior-view">
@@ -393,25 +393,29 @@
 
     <div class="scene-header">
       <h1>Огни 2026</h1>
-      <p>Нажми на созвездие в небе, океан или войди внутрь маяка</p>
+      <p>Нажми на созвездие в небе, волны или войди внутрь маяка</p>
     </div>
 
-    <div class="hotspot" style="top: 29%; left: 19%;" onclick="openModal('constellation')">
+    <!-- Созвездие Якоря слева в небе -->
+    <div class="hotspot" style="top: 23%; left: 16%;" onclick="openModal('constellation')">
       <div class="hotspot-ring">⚓</div>
       <span class="hotspot-label">Созвездие 2026</span>
     </div>
 
-    <div class="hotspot" style="top: 27%; left: 74%;" onclick="openModal('stats')">
+    <!-- Созвездие справа в небе -->
+    <div class="hotspot" style="top: 25%; left: 77%;" onclick="openModal('stats')">
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Цифры года</span>
     </div>
 
-    <div class="hotspot" style="top: 46%; left: 35%;" onclick="enterLighthouse()">
+    <!-- Вход внутрь маяка (на башне) -->
+    <div class="hotspot" style="top: 45%; left: 32%;" onclick="enterLighthouse()">
       <div class="hotspot-ring">🕯️</div>
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
 
-    <div class="hotspot" style="top: 74%; left: 74%;" onclick="openModal('ocean')">
+    <!-- Океан и волны внизу справа -->
+    <div class="hotspot" style="top: 76%; left: 74%;" onclick="openModal('ocean')">
       <div class="hotspot-ring">🌊</div>
       <span class="hotspot-label">Шри-Ланка // Декабрь</span>
     </div>
@@ -521,7 +525,7 @@
       <div id="modal-body"></div>
     </div>
   </div>
-  <script>
+    <script>
     const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
       constellation: {
@@ -587,6 +591,7 @@
     };
 
     function enterLighthouse() {
+      unlockAudio();
       document.getElementById("exterior-view").classList.add("zoomed-in");
       setTimeout(() => document.getElementById("interior-view").classList.add("active"), 450);
       playGuitarNote(329.63);
@@ -598,6 +603,7 @@
     }
 
     function switchRoom(roomId, btn) {
+      unlockAudio();
       document.querySelectorAll(".floor-tab").forEach((t) => t.classList.remove("active"));
       document.querySelectorAll(".room-panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
@@ -634,6 +640,7 @@
     }
 
     function openModal(type) {
+      unlockAudio();
       const body = document.getElementById("modal-body");
       let html = "";
       if (type === "constellation") {
@@ -671,11 +678,16 @@
     function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
     function celebrateOutside() { closeModal(); exitLighthouse(); setTimeout(() => launchFireworks(), 500); }
 
-    let audioCtx = null, isSoundOn = false, oceanGain = null;
-    function ensureAudio() {
+    /* =========================================================================
+       ЗВУК ОКЕАНА (ВКЛЮЧЁН ПО УМОЛЧАНИЮ С ПЕРВОГО КАСАНИЯ ЭКРАНА НА iOS)
+       ========================================================================= */
+    let audioCtx = null, isSoundOn = true, oceanGain = null, audioUnlocked = false;
+
+    function initAudioEngine() {
       if (audioCtx) return;
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const bufSize = 3 * audioCtx.sampleRate;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      const bufSize = 4 * audioCtx.sampleRate;
       const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0;
@@ -684,36 +696,55 @@
         b0 = 0.99765 * b0 + w * 0.099046;
         b1 = 0.96300 * b1 + w * 0.2965164;
         b2 = 0.57000 * b2 + w * 1.0526913;
-        data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.09;
+        data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.14;
       }
       const noise = audioCtx.createBufferSource();
       noise.buffer = buf;
       noise.loop = true;
+
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 350;
+      filter.frequency.value = 420;
+
       oceanGain = audioCtx.createGain();
-      oceanGain.gain.value = 0;
+      oceanGain.gain.value = 0.45;
+
       noise.connect(filter);
       filter.connect(oceanGain);
       oceanGain.connect(audioCtx.destination);
       noise.start(0);
+
       let phase = 0;
       setInterval(() => {
-        if (!isSoundOn || !oceanGain) return;
-        phase += 0.12;
-        oceanGain.gain.setTargetAtTime(0.32 + 0.3 * Math.sin(phase), audioCtx.currentTime, 0.3);
-      }, 250);
+        if (!isSoundOn || !oceanGain || audioCtx.state !== "running") return;
+        phase += 0.14;
+        const surf = 0.35 + 0.35 * Math.sin(phase);
+        oceanGain.gain.setTargetAtTime(surf, audioCtx.currentTime, 0.25);
+        filter.frequency.setTargetAtTime(320 + 220 * (0.5 + 0.5 * Math.sin(phase)), audioCtx.currentTime, 0.25);
+      }, 220);
     }
 
+    function unlockAudio() {
+      initAudioEngine();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (!audioUnlocked && isSoundOn && oceanGain) {
+        oceanGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+        audioUnlocked = true;
+      }
+    }
+
+    window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+
     function playGuitarNote(freq) {
-      ensureAudio();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      unlockAudio();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -722,15 +753,20 @@
     }
 
     const soundBtn = document.getElementById("sound-btn");
-    soundBtn.addEventListener("click", () => {
-      ensureAudio();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+    soundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudio();
       isSoundOn = !isSoundOn;
       soundBtn.textContent = isSoundOn ? "Океан: Вкл" : "Океан: Выкл";
       soundBtn.classList.toggle("active", isSoundOn);
-      if (!isSoundOn) oceanGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+      if (oceanGain) {
+        oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
+      }
     });
 
+    /* =========================================================================
+       ЖИВАЯ АНИМАЦИЯ ПОВЕРХ bg_cartoon.jpg
+       ========================================================================= */
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, time = 0;
@@ -739,13 +775,13 @@
     function initFx() {
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
-      stars = Array.from({ length: 85 }, () => ({
+      stars = Array.from({ length: 90 }, () => ({
         x: Math.random() * W,
-        y: Math.random() * (H * 0.48),
-        r: Math.random() * 1.5 + 0.4,
+        y: Math.random() * (H * 0.45),
+        r: Math.random() * 1.6 + 0.4,
         phase: Math.random() * Math.PI * 2,
         speed: 0.02 + Math.random() * 0.03,
-        gold: Math.random() > 0.5
+        gold: Math.random() > 0.45
       }));
     }
     window.addEventListener("resize", initFx);
@@ -765,45 +801,124 @@
       }
     }
 
+    function drawConstellation(points, alpha) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.strokeStyle = `rgba(247, 213, 126, ${alpha * 0.65})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      points.forEach((pt) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 236, 175, ${alpha})`;
+        ctx.shadowColor = "#f7d57e";
+        ctx.shadowBlur = 10 * alpha;
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
     function drawOverlay() {
       time += 0.016;
       ctx.clearRect(0, 0, W, H);
 
+      // 1. Мерцающие звёзды
       stars.forEach((s) => {
         s.phase += s.speed;
-        const a = Math.pow(0.5 + 0.5 * Math.sin(s.phase), 3) * 0.85;
+        const a = Math.pow(0.5 + 0.5 * Math.sin(s.phase), 3) * 0.9;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fillStyle = s.gold ? `rgba(255, 224, 130, ${a})` : `rgba(225, 245, 255, ${a})`;
         ctx.fill();
       });
 
-      const ax = W * 0.19, ay = H * 0.29;
-      ctx.strokeStyle = "rgba(247, 213, 126, 0.48)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(ax, ay - 26); ctx.lineTo(ax, ay + 22);
-      ctx.moveTo(ax - 15, ay - 10); ctx.lineTo(ax + 15, ay - 10);
-      ctx.moveTo(ax - 20, ay + 10); ctx.quadraticCurveTo(ax, ay + 30, ax + 20, ay + 10);
-      ctx.stroke();
+      // 2. Созвездия на небе, которые плавно загораются и гаснут по очереди
+      const c1Alpha = Math.max(0, Math.sin(time * 0.9));
+      const c2Alpha = Math.max(0, Math.sin(time * 0.9 - 2.1));
+      const c3Alpha = Math.max(0, Math.sin(time * 0.9 - 4.2));
 
-      // Живой дымок из трубы красного домика
-      if (Math.random() < 0.07) {
-        smoke.push({ x: W * 0.47, y: H * 0.43, r: 3.5, alpha: 0.35 });
+      // Созвездие 1 (слева — Якорь)
+      drawConstellation([
+        { x: W * 0.16, y: H * 0.19 }, { x: W * 0.16, y: H * 0.25 },
+        { x: W * 0.11, y: H * 0.23 }, { x: W * 0.16, y: H * 0.25 },
+        { x: W * 0.21, y: H * 0.23 }
+      ], c1Alpha);
+
+      // Созвездие 2 (по центру выше маяка — Корона / Лебедь)
+      drawConstellation([
+        { x: W * 0.44, y: H * 0.18 }, { x: W * 0.50, y: H * 0.16 },
+        { x: W * 0.56, y: H * 0.19 }, { x: W * 0.52, y: H * 0.22 },
+        { x: W * 0.46, y: H * 0.21 }
+      ], c2Alpha);
+
+      // Созвездие 3 (справа — Южный Крест / Орион)
+      drawConstellation([
+        { x: W * 0.74, y: H * 0.20 }, { x: W * 0.79, y: H * 0.23 },
+        { x: W * 0.85, y: H * 0.21 }, { x: W * 0.81, y: H * 0.27 },
+        { x: W * 0.76, y: H * 0.26 }
+      ], c3Alpha);
+
+      // 3. Вращающийся золотой луч из фонаря маяка (координаты фонаря: 30% X, 25.5% Y)
+      const lx = W * 0.30, ly = H * 0.255;
+      const beamAngle = Math.sin(time * 0.55) * 0.38 + 0.12;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(beamAngle);
+      const beamGrad = ctx.createLinearGradient(0, 0, W * 0.65, 0);
+      beamGrad.addColorStop(0, "rgba(255, 228, 148, 0.38)");
+      beamGrad.addColorStop(0.5, "rgba(255, 228, 148, 0.14)");
+      beamGrad.addColorStop(1, "rgba(255, 228, 148, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(W * 0.68, -58);
+      ctx.lineTo(W * 0.68, 58);
+      ctx.lineTo(0, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Живой дымок ровно из трубы красного домика (61% X, 41.5% Y)
+      if (Math.random() < 0.08) {
+        smoke.push({ x: W * 0.61, y: H * 0.415, r: 3, alpha: 0.42 });
       }
       for (let i = smoke.length - 1; i >= 0; i--) {
         const p = smoke[i];
-        p.y -= 0.4;
+        p.y -= 0.42;
         p.x += Math.sin(time * 2 + i) * 0.25 + 0.12;
         p.r += 0.07;
-        p.alpha -= 0.0035;
+        p.alpha -= 0.0038;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(215, 235, 255, ${Math.max(0, p.alpha)})`;
+        ctx.fillStyle = `rgba(220, 238, 255, ${Math.max(0, p.alpha)})`;
         ctx.fill();
         if (p.alpha <= 0) smoke.splice(i, 1);
       }
 
+      // 5. Накатывающие пенные волны на воде внизу (от 66% до 98% высоты)
+      for (let wIdx = 0; wIdx < 5; wIdx++) {
+        const flow = (time * 0.18 + wIdx / 5) % 1;
+        const yBase = H * (0.66 + flow * 0.30);
+        const alpha = Math.sin(flow * Math.PI) * 0.32;
+
+        ctx.beginPath();
+        for (let x = W * 0.42; x <= W; x += 18) {
+          const wy = yBase + Math.sin(x * 0.025 + time * 2.4 + wIdx) * (2.5 + flow * 3.5);
+          if (x === W * 0.42) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = `rgba(195, 238, 255, ${alpha})`;
+        ctx.lineWidth = 1.6 + flow * 1.4;
+        ctx.stroke();
+      }
+
+      // 6. Салют
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
         f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
