@@ -6,25 +6,19 @@
   <title>Огни 2026 // Новогодний маяк</title>
   <style>
     :root {
-      --bg-deep: #040d1e;
-      --gold: #ffd470;
-      --warm: #ff9f43;
+      --bg-deep: #030b1c;
+      --gold: #f7d57e;
       --cyan: #72e8f5;
-      --glass-room: rgba(11, 27, 54, 0.88);
+      --glass-room: rgba(10, 24, 48, 0.88);
       --border: rgba(145, 205, 255, 0.25);
-      --border-gold: rgba(255, 212, 112, 0.55);
+      --border-gold: rgba(247, 213, 126, 0.55);
       --text: #f4f8ff;
       --muted: #aec6e2;
       --serif: Georgia, "Times New Roman", serif;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: var(--sans);
@@ -36,35 +30,52 @@
       user-select: none;
     }
 
-    /* ВНЕШНИЙ МИР: ЛАМПОВЫЙ НОЧНОЙ МУЛЬТФИЛЬМ */
     #exterior-view {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
-      transform-origin: 50% 48%;
+      transform-origin: 35% 46%;
     }
 
     #exterior-view.zoomed-in {
-      transform: scale(2.8);
+      transform: scale(2.6);
       opacity: 0;
       pointer-events: none;
     }
 
-    #cartoon-canvas {
+    .bg-art {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      object-position: 36% center;
       z-index: 0;
+      animation: gentlePan 24s ease-in-out infinite alternate;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 38% 45%, transparent 40%, rgba(2, 8, 20, 0.52) 100%);
     }
 
     .top-bar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 60;
       display: flex;
       justify-content: space-between;
@@ -75,9 +86,9 @@
 
     .pill {
       pointer-events: auto;
-      background: rgba(6, 18, 40, 0.76);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: rgba(5, 16, 36, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       padding: 7px 14px;
       border-radius: 999px;
@@ -95,8 +106,7 @@
     .pill-btn.active { border-color: var(--gold); color: var(--gold); }
 
     .dot-pulse {
-      width: 6px;
-      height: 6px;
+      width: 6px; height: 6px;
       border-radius: 50%;
       background: var(--gold);
       box-shadow: 0 0 10px var(--gold);
@@ -105,9 +115,7 @@
 
     .scene-header {
       position: absolute;
-      top: 62px;
-      left: 20px;
-      right: 20px;
+      top: 62px; left: 20px; right: 20px;
       z-index: 10;
       text-align: center;
       pointer-events: none;
@@ -118,7 +126,7 @@
       font-size: clamp(32px, 8vw, 46px);
       font-weight: 700;
       color: #ffffff;
-      text-shadow: 0 4px 20px rgba(3, 10, 24, 0.85);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
       line-height: 1.08;
     }
 
@@ -126,11 +134,9 @@
       font-size: 13.5px;
       color: #dcebfa;
       margin-top: 6px;
-      text-shadow: 0 2px 10px rgba(3, 10, 24, 0.9);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
     }
-
-    /* Кликабельные точки на иллюстрации */
-    .hotspot {
+        .hotspot {
       position: absolute;
       z-index: 15;
       transform: translate(-50%, -50%);
@@ -142,12 +148,11 @@
     }
 
     .hotspot-ring {
-      width: 38px;
-      height: 38px;
+      width: 38px; height: 38px;
       border-radius: 50%;
-      background: rgba(255, 212, 112, 0.24);
+      background: rgba(247, 213, 126, 0.24);
       border: 1.5px solid var(--gold);
-      box-shadow: 0 0 20px rgba(255, 212, 112, 0.65);
+      box-shadow: 0 0 22px rgba(247, 213, 126, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -156,7 +161,7 @@
     }
 
     .hotspot-label {
-      background: rgba(5, 16, 36, 0.86);
+      background: rgba(4, 14, 30, 0.85);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border-gold);
       color: var(--gold);
@@ -170,7 +175,6 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
     }
 
-    /* ВНУТРЕННИЙ МИР МАЯКА (3 КОМНАТЫ) */
     #interior-view {
       position: fixed;
       inset: 0;
@@ -190,9 +194,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
+      max-width: 560px; width: 100%; margin: 0 auto;
     }
 
     .back-outside {
@@ -209,9 +211,7 @@
       display: flex;
       gap: 8px;
       padding: 8px 18px 14px;
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
+      max-width: 560px; width: 100%; margin: 0 auto;
     }
 
     .floor-tab {
@@ -228,7 +228,7 @@
     }
 
     .floor-tab.active {
-      background: linear-gradient(145deg, rgba(255, 212, 112, 0.24), rgba(14, 44, 86, 0.88));
+      background: linear-gradient(145deg, rgba(247, 213, 126, 0.24), rgba(14, 44, 86, 0.88));
       border-color: var(--gold);
       color: var(--gold);
     }
@@ -237,35 +237,43 @@
       flex: 1;
       overflow-y: auto;
       padding: 6px 18px 40px;
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
+      max-width: 560px; width: 100%; margin: 0 auto;
     }
 
     .room-panel { display: none; animation: fadeIn 0.45s ease; }
     .room-panel.active { display: block; }
 
-    /* Уютная карточка-витрина с лего-персонажами на 1 этаже */
-    .lego-stage-card {
-      background: linear-gradient(160deg, rgba(255, 190, 95, 0.16), rgba(10, 28, 58, 0.85));
+    /* Карточка с вашей 3D-лего сценой lego.jpg */
+    .lego-hero-card {
+      background: linear-gradient(160deg, rgba(255, 190, 95, 0.18), rgba(10, 28, 58, 0.88));
       border: 1px solid var(--border-gold);
       border-radius: 22px;
-      padding: 18px;
+      padding: 14px;
       margin-bottom: 16px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
     }
 
-    .lego-svg-wrap {
+    .lego-photo-frame {
       width: 100%;
-      max-width: 280px;
-      margin: 0 auto 10px;
+      aspect-ratio: 1 / 1;
+      max-height: 290px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 0 auto 12px;
+      border: 1px solid rgba(247, 213, 126, 0.35);
+    }
+
+    .lego-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
 
     .room-banner {
-      background: linear-gradient(135deg, rgba(255, 212, 112, 0.14), rgba(10, 32, 66, 0.75));
+      background: linear-gradient(135deg, rgba(247, 213, 126, 0.14), rgba(10, 32, 66, 0.75));
       border: 1px solid var(--border-gold);
       border-radius: 20px;
       padding: 18px;
@@ -299,7 +307,6 @@
     .art-name { font-size: 13.5px; font-weight: 650; color: #ffffff; }
     .art-sub { font-size: 11.5px; color: var(--cyan); }
 
-    /* Модальные окна */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -320,9 +327,7 @@
       border: 1px solid var(--border-gold);
       border-radius: 24px;
       padding: 24px 20px;
-      max-width: 460px;
-      width: 100%;
-      max-height: 84vh;
+      max-width: 460px; width: 100%; max-height: 84vh;
       overflow-y: auto;
       position: relative;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
@@ -330,10 +335,8 @@
 
     .modal-close {
       position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 32px;
-      height: 32px;
+      top: 16px; right: 16px;
+      width: 32px; height: 32px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
@@ -342,81 +345,38 @@
       cursor: pointer;
     }
 
-    .modal-tag {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.16em;
-      color: var(--gold);
-      display: block;
-      margin-bottom: 6px;
-    }
-
+    .modal-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--gold); display: block; margin-bottom: 6px; }
     .modal-title { font-family: var(--serif); font-size: 26px; margin-bottom: 12px; color: #ffffff; }
 
-    .timer-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 14px 0;
-      text-align: center;
-    }
-
-    .t-cell {
-      background: rgba(2, 9, 22, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 4px;
-    }
-
+    .timer-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; text-align: center; }
+    .t-cell { background: rgba(2, 9, 22, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 8px 4px; }
     .t-num { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--gold); display: block; }
     .t-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; }
 
-    .strings-box {
-      background: rgba(2, 9, 22, 0.75);
-      border: 1px solid var(--border-gold);
-      border-radius: 16px;
-      padding: 14px;
-      margin: 12px 0;
-    }
-
+    .strings-box { background: rgba(2, 9, 22, 0.75); border: 1px solid var(--border-gold); border-radius: 16px; padding: 14px; margin: 12px 0; }
     .g-string { height: 22px; display: flex; align-items: center; cursor: pointer; position: relative; }
-    .g-line { width: 100%; height: 2px; background: linear-gradient(90deg, rgba(255, 212, 112, 0.3), #ffe9a8, rgba(255, 212, 112, 0.3)); }
+    .g-line { width: 100%; height: 2px; background: linear-gradient(90deg, rgba(247, 213, 126, 0.3), #ffe9a8, rgba(247, 213, 126, 0.3)); }
     .g-string.plucked .g-line { animation: vibrate 0.4s ease; box-shadow: 0 0 10px var(--gold); }
     .g-note { position: absolute; right: 4px; font-size: 10px; color: var(--muted); }
 
-    .list-item {
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-size: 13.5px;
-    }
+    .list-item { padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; font-size: 13.5px; }
+    .gold-btn { width: 100%; background: linear-gradient(135deg, #f7d57e, #dca646); color: #041022; border: none; padding: 14px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; }
 
-    .gold-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #ffd470, #e69d35);
-      color: #041022;
-      border: none;
-      padding: 14px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
+    @keyframes gentlePan {
+      from { transform: scale(1.0) translate(0, 0); }
+      to { transform: scale(1.055) translate(-1%, -0.8%); }
     }
-
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     @keyframes ripplePulse {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 212, 112, 0.7); }
-      70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(255, 212, 112, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 212, 112, 0); }
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(247, 213, 126, 0.7); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(247, 213, 126, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(247, 213, 126, 0); }
     }
     @keyframes vibrate { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } 60% { transform: translateY(2.5px); } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
-  <body>
+<body>
 
   <header class="top-bar">
     <div class="pill">
@@ -426,41 +386,37 @@
     <button class="pill pill-btn" id="sound-btn">Океан: Выкл</button>
   </header>
 
-  <!-- 1. ВНЕШНИЙ МИР: ЛАМПОВЫЙ НОЧНОЙ МУЛЬТФИЛЬМ -->
   <div id="exterior-view">
-    <canvas id="cartoon-canvas"></canvas>
+    <img src="bg_cartoon.jpg" alt="Новогодний маяк" class="bg-art" />
+    <canvas id="fx-canvas"></canvas>
+    <div class="vignette"></div>
 
     <div class="scene-header">
       <h1>Огни 2026</h1>
-      <p>Нажми на созвездие в небе, волны или войди внутрь маяка</p>
+      <p>Нажми на созвездие в небе, океан или войди внутрь маяка</p>
     </div>
 
-    <!-- Созвездие Якоря слева в небе -->
-    <div class="hotspot" style="top: 28%; left: 20%;" onclick="openModal('constellation')">
+    <div class="hotspot" style="top: 29%; left: 19%;" onclick="openModal('constellation')">
       <div class="hotspot-ring">⚓</div>
       <span class="hotspot-label">Созвездие 2026</span>
     </div>
 
-    <!-- Звёзды справа в небе -->
-    <div class="hotspot" style="top: 27%; left: 78%;" onclick="openModal('stats')">
+    <div class="hotspot" style="top: 27%; left: 74%;" onclick="openModal('stats')">
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Цифры года</span>
     </div>
 
-    <!-- Вход внутрь маяка -->
-    <div class="hotspot" style="top: 48%; left: 50%;" onclick="enterLighthouse()">
+    <div class="hotspot" style="top: 46%; left: 35%;" onclick="enterLighthouse()">
       <div class="hotspot-ring">🕯️</div>
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
 
-    <!-- Океан внизу -->
-    <div class="hotspot" style="top: 78%; left: 26%;" onclick="openModal('ocean')">
+    <div class="hotspot" style="top: 74%; left: 74%;" onclick="openModal('ocean')">
       <div class="hotspot-ring">🌊</div>
       <span class="hotspot-label">Шри-Ланка // Декабрь</span>
     </div>
   </div>
 
-  <!-- 2. ВНУТРЕННИЙ МИР МАЯКА (3 КОМНАТЫ) -->
   <div id="interior-view">
     <div class="interior-top">
       <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);">Внутри маяка</span>
@@ -474,72 +430,13 @@
     </nav>
 
     <div class="room-scroll">
-      <!-- ЭТАЖ 1: КАЮТ-КОМПАНИЯ С ЛЕГО-ФИГУРКАМИ -->
       <div class="room-panel active" id="room-1">
-        <div class="lego-stage-card" onclick="openModal('lego')" style="cursor:pointer;">
-          <!-- Стилизованные лего-фигурки вас двоих в уютной комнате маяка -->
-          <svg class="lego-svg-wrap" viewBox="0 0 260 150" fill="none">
-            <!-- Тёплое окно с видом на звёздный океан -->
-            <rect x="85" y="10" width="90" height="75" rx="45" fill="#061836" stroke="#ffd470" stroke-width="2.5"/>
-            <circle cx="110" cy="34" r="1.5" fill="#ffe9a8"/>
-            <circle cx="145" cy="28" r="1.8" fill="#72e8f5"/>
-            <circle cx="130" cy="44" r="1.3" fill="#ffffff"/>
-            <path d="M87 65 Q130 58 173 65 L173 83 L87 83 Z" fill="#0b2c59"/>
-            <!-- Гирлянда над окном -->
-            <path d="M75 18 Q130 34 185 18" stroke="#ffd470" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <circle cx="95" cy="23" r="3" fill="#ffd470"/>
-            <circle cx="130" cy="26" r="3" fill="#72e8f5"/>
-            <circle cx="165" cy="23" r="3" fill="#ff7675"/>
-
-            <!-- Лего-фигурка Мужа (слева, в тёмно-синей рубашке и с гитарой) -->
-            <g transform="translate(68, 48)">
-              <!-- Ноги -->
-              <rect x="10" y="56" width="11" height="24" rx="2" fill="#1e3a8a"/>
-              <rect x="23" y="56" width="11" height="24" rx="2" fill="#1e3a8a"/>
-              <!-- Торс (синяя рубашка) -->
-              <path d="M8 28 L36 28 L39 56 L5 56 Z" fill="#2563eb"/>
-              <!-- Маленький якорь на рубашке -->
-              <circle cx="28" cy="39" r="2" stroke="#ffd470" stroke-width="1.2"/>
-              <line x1="28" y1="41" x2="28" y2="47" stroke="#ffd470" stroke-width="1.2"/>
-              <!-- Голова LEGO -->
-              <rect x="16" y="4" width="12" height="4" rx="1" fill="#facc15"/>
-              <rect x="11" y="8" width="22" height="19" rx="5" fill="#fde047"/>
-              <!-- Причёска -->
-              <path d="M10 11 Q22 2 34 11 L33 6 Q22 -1 11 6 Z" fill="#451a03"/>
-              <!-- Глаза и улыбка -->
-              <circle cx="18" cy="16" r="1.6" fill="#1e293b"/>
-              <circle cx="26" cy="16" r="1.6" fill="#1e293b"/>
-              <path d="M18 21 Q22 24 26 21" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
-              <!-- Мини-гитара в руках -->
-              <ellipse cx="14" cy="48" rx="8" ry="6" transform="rotate(-25 14 48)" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
-              <line x1="18" y1="44" x2="34" y2="33" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-
-            <!-- Лего-фигурка Жены (справа, с кружкой/огоньком) -->
-            <g transform="translate(142, 50)">
-              <!-- Ноги / юбка -->
-              <rect x="10" y="54" width="24" height="24" rx="3" fill="#0f172a"/>
-              <!-- Торс (уютный свитер) -->
-              <path d="M8 28 L36 28 L38 54 L6 54 Z" fill="#f59e0b"/>
-              <!-- Голова LEGO -->
-              <rect x="16" y="4" width="12" height="4" rx="1" fill="#facc15"/>
-              <rect x="11" y="8" width="22" height="19" rx="5" fill="#fde047"/>
-              <!-- Волосы -->
-              <path d="M9 12 Q22 1 35 12 L36 28 L32 28 L32 13 Q22 7 12 13 L12 28 L8 28 Z" fill="#78350f"/>
-              <!-- Глаза и улыбка -->
-              <circle cx="18" cy="16" r="1.6" fill="#1e293b"/>
-              <circle cx="26" cy="16" r="1.6" fill="#1e293b"/>
-              <path d="M18 21 Q22 24 26 21" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
-              <!-- Золотое сердечко/звёздочка между вами -->
-              <circle cx="-6" cy="36" r="6" fill="rgba(255, 212, 112, 0.25)"/>
-              <text x="-10" y="40" font-size="11" fill="#ffd470">✦</text>
-            </g>
-
-            <!-- Пол кают-компании -->
-            <rect x="25" y="128" width="210" height="8" rx="4" fill="#1e3a8a"/>
-          </svg>
-          <div style="font-family:var(--serif); font-size:20px; color:#fff;">Мы в кают-компании маяка</div>
-          <div style="font-size:12.5px; color:var(--gold); margin-top:2px;">Нажми, чтобы открыть историю 20.08.2026 и таймер →</div>
+        <div class="lego-hero-card" onclick="openModal('lego')">
+          <div class="lego-photo-frame">
+            <img src="lego.jpg" alt="Мы внутри маяка" />
+          </div>
+          <div style="font-family:var(--serif); font-size:21px; color:#fff;">Мы в кают-компании маяка</div>
+          <div style="font-size:12.5px; color:var(--gold); margin-top:3px;">Нажми, чтобы открыть историю 20.08.2026 и таймер →</div>
         </div>
 
         <div class="artifacts-grid">
@@ -566,7 +463,6 @@
         </div>
       </div>
 
-      <!-- ЭТАЖ 2: МУЗЫКАЛЬНАЯ И УЧЕБНАЯ СТУДИЯ -->
       <div class="room-panel" id="room-2">
         <div class="room-banner">
           <h2>Студия звука и слов</h2>
@@ -597,7 +493,6 @@
         </div>
       </div>
 
-      <!-- ЭТАЖ 3: ВЕРШИНА МАЯКА (ФОНАРНАЯ КОМНАТА 2027) -->
       <div class="room-panel" id="room-3">
         <div class="room-banner">
           <h2>Фонарная комната // 2027</h2>
@@ -620,103 +515,86 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО -->
   <div class="modal-overlay" id="modal-overlay" onclick="if(event.target === this) closeModal()">
     <div class="modal-card">
       <button class="modal-close" onclick="closeModal()">✕</button>
       <div id="modal-body"></div>
     </div>
   </div>
-
   <script>
     const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
-
       constellation: {
         tag: "Созвездие Якоря // 20.08.2026",
         title: "Наша главная координата",
         text: "20 августа 2026 года два маршрута официально соединились в один. Вот сколько времени мы уже в статусе мужа и жены:"
       },
-
       stats: [
         { num: "365", label: "Дней в движении" },
         { num: "20.08", label: "Главный день года" },
         { num: "42+", label: "Крышечек в коллекции" },
         { num: "100%", label: "Надёжности рядом с тобой" }
       ],
-
       ocean: {
         tag: "Индийский океан // Декабрь 2026",
         title: "Финиш года у тёплой воды",
         text: "Вместо снега и пуховиков — шум волн в Хиккадуве, пальмы и звёздное южное небо. Даже когда непонятно, какая точка на карте будет следующей, рядом с тобой всегда спокойно."
       },
-
       lego: {
         tag: "Кают-компания // 20.08.2026",
         title: "Наша команда в маяке",
         text: "Маленькая лего-версия нас двоих внутри башни. Напоминание о том, что наш дом — там, где мы вдвоём, в любой стране мира."
       },
-
       caps: [
         { title: "Wedding Ale (20.08)", note: "Самый редкий выпуск 2026 года — день нашей свадьбы." },
         { title: "Hikkaduwa Sunset IPA", note: "Сварена под шум Индийского океана в декабре." },
         { title: "6 Strings Stout", note: "За вечерние джемы на гитаре и правильную музыку." },
         { title: "Deutsch Lager", note: "За каждую победу над немецкой грамматикой." }
       ],
-
       routes: [
         "Точка 01 // Начало 2026 — планы и подготовка к большому году.",
         "Точка 02 // 20 августа 2026 — свадьба и старт новой главы.",
         "Точка 03 // Осень — сборы чемоданов и перелёт через океан.",
         "Точка 04 // Декабрь — Шри-Ланка, океан и встреча 2027-го."
       ],
-
       events: [
         { date: "Весна 2026", text: "Здесь впишем ваше яркое весеннее событие." },
         { date: "Лето 2026", text: "Подготовка к свадьбе, 20 августа и летние приключения." },
         { date: "Осень — Зима 2026", text: "Большое путешествие и жизнь у океана." }
       ],
-
       guitarStats: "В 2026 году: десятки часов с гитарой, новые аккорды и лучший саундтрек для наших вечеров.",
-
       germanWords: [
         { word: "Fernweh", desc: "Тяга к далёким берегам и новым горизонтам." },
         { word: "Meeresrauschen", desc: "Шум ночного океана за окном." },
         { word: "Zuversicht", desc: "Уверенность, что всё сложится отлично." },
         { word: "Ankerplatz", desc: "Тихая гавань, где всегда спокойно." }
       ],
-
       cinema: [
         "Фильм года: (впиши название фильма, который зацепил)",
         "Саундтрек года: (трек или альбом на повторе)",
         "Сериал / Игра года: (ваше главное открытие)"
       ],
-
       musicStats: [
         { num: "12+", label: "Новых мелодий и риффов на гитаре" },
         { num: "150+", label: "Новых немецких слов в активе" },
         { num: "∞", label: "Вечеров с хорошей музыкой" }
       ],
-
       finale: {
         title: "Frohes Neues Jahr 2027!",
         text: "Пусть в 2027 году будет меньше поводов для тревоги, больше крутой музыки, ясного синего неба над головой и наших общих открытий. С Новым годом, любимый!",
         voucher: "✦ Официальный новогодний ордер: предъявитель сего документа получает новую идеальную рубашку/футболку и праздничный вечер в ней за счёт жены!"
       }
     };
+
     function enterLighthouse() {
       document.getElementById("exterior-view").classList.add("zoomed-in");
-      setTimeout(() => {
-        document.getElementById("interior-view").classList.add("active");
-      }, 450);
+      setTimeout(() => document.getElementById("interior-view").classList.add("active"), 450);
       playGuitarNote(329.63);
     }
 
     function exitLighthouse() {
       document.getElementById("interior-view").classList.remove("active");
-      setTimeout(() => {
-        document.getElementById("exterior-view").classList.remove("zoomed-in");
-      }, 200);
+      setTimeout(() => document.getElementById("exterior-view").classList.remove("zoomed-in"), 200);
     }
 
     function switchRoom(roomId, btn) {
@@ -728,7 +606,6 @@
     }
 
     let timerInterval = null;
-
     function getWeddingTimerHTML() {
       return `
         <div class="timer-row">
@@ -759,121 +636,42 @@
     function openModal(type) {
       const body = document.getElementById("modal-body");
       let html = "";
-
       if (type === "constellation") {
-        html = `
-          <span class="modal-tag">${WORLD_DATA.constellation.tag}</span>
-          <h3 class="modal-title">${WORLD_DATA.constellation.title}</h3>
-          <p style="font-size:14px; color:var(--muted);">${WORLD_DATA.constellation.text}</p>
-          ${getWeddingTimerHTML()}
-        `;
+        html = `<span class="modal-tag">${WORLD_DATA.constellation.tag}</span><h3 class="modal-title">${WORLD_DATA.constellation.title}</h3><p style="font-size:14px; color:var(--muted);">${WORLD_DATA.constellation.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "stats") {
-        html = `
-          <span class="modal-tag">Навигация 2026</span>
-          <h3 class="modal-title">Год в цифрах</h3>
-          ${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">s.num</strong> — {s.label}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Навигация 2026</span><h3 class="modal-title">Год в цифрах</h3>${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}`;
       } else if (type === "ocean") {
-        html = `
-          <span class="modal-tag">${WORLD_DATA.ocean.tag}</span>
-          <h3 class="modal-title">${WORLD_DATA.ocean.title}</h3>
-          <p style="font-size:14.5px; color:#e2eeff;">${WORLD_DATA.ocean.text}</p>
-        `;
+        html = `<span class="modal-tag">${WORLD_DATA.ocean.tag}</span><h3 class="modal-title">${WORLD_DATA.ocean.title}</h3><p style="font-size:14.5px; color:#e2eeff;">${WORLD_DATA.ocean.text}</p>`;
       } else if (type === "lego") {
-        html = `
-          <span class="modal-tag">${WORLD_DATA.lego.tag}</span>
-          <h3 class="modal-title">${WORLD_DATA.lego.title}</h3>
-          <p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>
-          ${getWeddingTimerHTML()}
-        `;
+        html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "caps") {
-        html = `
-          <span class="modal-tag">Коллекция 2026</span>
-          <h3 class="modal-title">Редкие крышечки года</h3>
-          ${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">c.title:</strong> {c.note}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
       } else if (type === "routes") {
-        html = `
-          <span class="modal-tag">География</span>
-          <h3 class="modal-title">Наш маршрут 2026</h3>
-          ${WORLD_DATA.routes.map((r) => `<div class="list-item">\${r}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">География</span><h3 class="modal-title">Наш маршрут 2026</h3>${WORLD_DATA.routes.map((r) => `<div class="list-item">${r}</div>`).join("")}`;
       } else if (type === "events") {
-        html = `
-          <span class="modal-tag">Бортовой журнал</span>
-          <h3 class="modal-title">События года</h3>
-          ${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">e.date:</strong> {e.text}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Бортовой журнал</span><h3 class="modal-title">События года</h3>${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">${e.date}:</strong> ${e.text}</div>`).join("")}`;
       } else if (type === "guitar") {
-        const notes = [
-          { n: "E4", f: 329.63 }, { n: "B3", f: 246.94 }, { n: "G3", f: 196.0 },
-          { n: "D3", f: 146.83 }, { n: "A2", f: 110.0 }, { n: "E2", f: 82.41 }
-        ];
-        html = `
-          <span class="modal-tag">Интерактив // Студия</span>
-          <h3 class="modal-title">Акустическая гитара</h3>
-          <p style="font-size:13.5px; color:var(--muted);">${WORLD_DATA.guitarStats}</p>
-          <div class="strings-box">
-            <div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase;">Нажимай на струны, чтобы сыграть</div>
-            ${notes.map((s) => `<div class="g-string" onpointerdown="pluckEl(this, \${s.f})"><div class="g-line"></div><span class="g-note">\${s.n}</span></div>`).join("")}
-          </div>
-        `;
+        const notes = [{ n: "E4", f: 329.63 }, { n: "B3", f: 246.94 }, { n: "G3", f: 196.0 }, { n: "D3", f: 146.83 }, { n: "A2", f: 110.0 }, { n: "E2", f: 82.41 }];
+        html = `<span class="modal-tag">Интерактив // Студия</span><h3 class="modal-title">Акустическая гитара</h3><p style="font-size:13.5px; color:var(--muted);">${WORLD_DATA.guitarStats}</p><div class="strings-box"><div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase;">Нажимай на струны, чтобы сыграть</div>${notes.map((s) => `<div class="g-string" onpointerdown="pluckEl(this, ${s.f})"><div class="g-line"></div><span class="g-note">${s.n}</span></div>`).join("")}</div>`;
       } else if (type === "german") {
-        html = `
-          <span class="modal-tag">Deutsch 2026</span>
-          <h3 class="modal-title">Словарь нашего года</h3>
-          ${WORLD_DATA.germanWords.map((g) => `<div class="list-item"><strong style="color:var(--gold); font-family:var(--serif); font-size:18px;">g.word</strong> — {g.desc}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Deutsch 2026</span><h3 class="modal-title">Словарь нашего года</h3>${WORLD_DATA.germanWords.map((g) => `<div class="list-item"><strong style="color:var(--gold); font-family:var(--serif); font-size:18px;">${g.word}</strong> — ${g.desc}</div>`).join("")}`;
       } else if (type === "cinema") {
-        html = `
-          <span class="modal-tag">Звук и кадр</span>
-          <h3 class="modal-title">Кино и музыка 2026</h3>
-          ${WORLD_DATA.cinema.map((c) => `<div class="list-item">\${c}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Звук и кадр</span><h3 class="modal-title">Кино и музыка 2026</h3>${WORLD_DATA.cinema.map((c) => `<div class="list-item">${c}</div>`).join("")}`;
       } else if (type === "musicStats") {
-        html = `
-          <span class="modal-tag">Итоги увлечений</span>
-          <h3 class="modal-title">Твой прогресс 2026</h3>
-          ${WORLD_DATA.musicStats.map((m) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">m.num</strong> — {m.label}</div>`).join("")}
-        `;
+        html = `<span class="modal-tag">Итоги увлечений</span><h3 class="modal-title">Твой прогресс 2026</h3>${WORLD_DATA.musicStats.map((m) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${m.num}</strong> — ${m.label}</div>`).join("")}`;
       } else if (type === "anchorFinale" || type === "giftOrder") {
-        html = `
-          <span class="modal-tag">31.12.2026 → 01.01.2027</span>
-          <h3 class="modal-title">${WORLD_DATA.finale.title}</h3>
-          <p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p>
-          <div style="padding:14px; border-radius:14px; background:rgba(255,212,112,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">
-            ${WORLD_DATA.finale.voucher}
-          </div>
-          <button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>
-        `;
+        html = `<span class="modal-tag">31.12.2026 → 01.01.2027</span><h3 class="modal-title">${WORLD_DATA.finale.title}</h3><p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p><div style="padding:14px; border-radius:14px; background:rgba(247,213,126,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">${WORLD_DATA.finale.voucher}</div><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>`;
       }
-
       body.innerHTML = html;
       document.getElementById("modal-overlay").classList.add("open");
       if (type === "constellation" || type === "lego") startModalTimer();
     }
 
-    function closeModal() {
-      document.getElementById("modal-overlay").classList.remove("open");
-    }
+    function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
+    function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
+    function celebrateOutside() { closeModal(); exitLighthouse(); setTimeout(() => launchFireworks(), 500); }
 
-    function pluckEl(el, freq) {
-      el.classList.remove("plucked");
-      void el.offsetWidth;
-      el.classList.add("plucked");
-      playGuitarNote(freq);
-    }
-
-    function celebrateOutside() {
-      closeModal();
-      exitLighthouse();
-      setTimeout(() => launchFireworks(), 500);
-    }
-
-    let audioCtx = null;
-    let isSoundOn = false;
-    let oceanGain = null;
-
+    let audioCtx = null, isSoundOn = false, oceanGain = null;
     function ensureAudio() {
       if (audioCtx) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -891,19 +689,15 @@
       const noise = audioCtx.createBufferSource();
       noise.buffer = buf;
       noise.loop = true;
-
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.value = 350;
-
       oceanGain = audioCtx.createGain();
       oceanGain.gain.value = 0;
-
       noise.connect(filter);
       filter.connect(oceanGain);
       oceanGain.connect(audioCtx.destination);
       noise.start(0);
-
       let phase = 0;
       setInterval(() => {
         if (!isSoundOn || !oceanGain) return;
@@ -937,28 +731,25 @@
       if (!isSoundOn) oceanGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
     });
 
-    /* =========================================================================
-       ЛАМПОВЫЙ НОЧНОЙ МУЛЬТФИЛЬМ НА CANVAS
-       ========================================================================= */
-    const canvas = document.getElementById("cartoon-canvas");
+    const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, time = 0;
-    let stars = [], smokePuffs = [], fireworks = [], shootingStars = [];
+    let stars = [], fireworks = [], smoke = [];
 
-    function initCartoon() {
+    function initFx() {
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
-      stars = Array.from({ length: 110 }, () => ({
+      stars = Array.from({ length: 85 }, () => ({
         x: Math.random() * W,
-        y: Math.random() * (H * 0.56),
-        r: Math.random() * 2.1 + 0.6,
+        y: Math.random() * (H * 0.48),
+        r: Math.random() * 1.5 + 0.4,
         phase: Math.random() * Math.PI * 2,
         speed: 0.02 + Math.random() * 0.03,
-        gold: Math.random() > 0.65
+        gold: Math.random() > 0.5
       }));
     }
-    window.addEventListener("resize", initCartoon);
-    initCartoon();
+    window.addEventListener("resize", initFx);
+    initFx();
 
     function launchFireworks() {
       for (let b = 0; b < 6; b++) {
@@ -968,259 +759,64 @@
           for (let i = 0; i < 65; i++) {
             const ang = (Math.PI * 2 * i) / 65;
             const spd = 1.4 + Math.random() * 4.2;
-            fireworks.push({
-              x: cx, y: cy,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-              life: 1, gold: Math.random() > 0.28
-            });
+            fireworks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, gold: Math.random() > 0.28 });
           }
         }, b * 340);
       }
     }
 
-    function drawWaveLayer(yBase, amp, freq, speed, color, foamColor) {
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      for (let x = 0; x <= W + 20; x += 16) {
-        const y = yBase + Math.sin(x * freq + time * speed) * amp + Math.cos(x * freq * 0.5 - time * speed * 0.7) * (amp * 0.4);
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
-
-      // Мягкая пенная кромка по гребню волны
-      ctx.beginPath();
-      for (let x = 0; x <= W + 20; x += 16) {
-        const y = yBase + Math.sin(x * freq + time * speed) * amp + Math.cos(x * freq * 0.5 - time * speed * 0.7) * (amp * 0.4);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = foamColor;
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-    }
-
-    function drawCartoonScene() {
+    function drawOverlay() {
       time += 0.016;
-      const horizonY = H * 0.58;
+      ctx.clearRect(0, 0, W, H);
 
-      // 1. Ночное бархатное небо
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      skyGrad.addColorStop(0, "#040c1d");
-      skyGrad.addColorStop(0.6, "#0b2249");
-      skyGrad.addColorStop(1, "#163b73");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, horizonY + 10);
-
-      // Тёплое лунное/праздничное зарево за маяком
-      const halo = ctx.createRadialGradient(W * 0.5, horizonY - 20, 10, W * 0.5, horizonY - 20, W * 0.55);
-      halo.addColorStop(0, "rgba(255, 212, 112, 0.22)");
-      halo.addColorStop(1, "rgba(22, 59, 115, 0)");
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, W, horizonY);
-
-      // 2. Звёзды
       stars.forEach((s) => {
         s.phase += s.speed;
-        const a = 0.35 + 0.65 * Math.sin(s.phase);
+        const a = Math.pow(0.5 + 0.5 * Math.sin(s.phase), 3) * 0.85;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = s.gold ? `rgba(255, 218, 128, ${a})` : `rgba(235, 246, 255, ${a})`;
+        ctx.fillStyle = s.gold ? `rgba(255, 224, 130, ${a})` : `rgba(225, 245, 255, ${a})`;
         ctx.fill();
       });
 
-      // Золотое созвездие Якоря слева в небе
-      const ax = W * 0.20, ay = H * 0.28;
-      ctx.strokeStyle = "rgba(255, 212, 112, 0.55)";
-      ctx.lineWidth = 1.4;
+      const ax = W * 0.19, ay = H * 0.29;
+      ctx.strokeStyle = "rgba(247, 213, 126, 0.48)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(ax, ay - 26); ctx.lineTo(ax, ay + 22);
       ctx.moveTo(ax - 15, ay - 10); ctx.lineTo(ax + 15, ay - 10);
       ctx.moveTo(ax - 20, ay + 10); ctx.quadraticCurveTo(ax, ay + 30, ax + 20, ay + 10);
       ctx.stroke();
 
-      // Падающие звёзды
-      if (Math.random() < 0.012 && shootingStars.length < 2) {
-        shootingStars.push({ x: Math.random() * W * 0.8, y: Math.random() * horizonY * 0.4, vx: 5, vy: 2.2, life: 1 });
+      // Живой дымок из трубы красного домика
+      if (Math.random() < 0.07) {
+        smoke.push({ x: W * 0.47, y: H * 0.43, r: 3.5, alpha: 0.35 });
       }
-      for (let i = shootingStars.length - 1; i >= 0; i--) {
-        const ss = shootingStars[i];
-        ss.x += ss.vx; ss.y += ss.vy; ss.life -= 0.025;
-        ctx.strokeStyle = `rgba(255, 232, 163, ${ss.life})`;
-        ctx.lineWidth = 1.8;
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const p = smoke[i];
+        p.y -= 0.4;
+        p.x += Math.sin(time * 2 + i) * 0.25 + 0.12;
+        p.r += 0.07;
+        p.alpha -= 0.0035;
         ctx.beginPath();
-        ctx.moveTo(ss.x, ss.y); ctx.lineTo(ss.x - ss.vx * 6, ss.y - ss.vy * 6);
-        ctx.stroke();
-        if (ss.life <= 0) shootingStars.splice(i, 1);
-      }
-
-      // 3. Дальний океан
-      ctx.fillStyle = "#0a254d";
-      ctx.fillRect(0, horizonY, W, H - horizonY);
-
-      // 4. Вращающийся мягкий луч прожектора маяка
-      const lx = W * 0.5;
-      const ly = horizonY - 122;
-      const beamAng = Math.sin(time * 0.65) * 0.45;
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(beamAng);
-      const bGradR = ctx.createLinearGradient(0, 0, W * 0.55, 0);
-      bGradR.addColorStop(0, "rgba(255, 226, 145, 0.55)");
-      bGradR.addColorStop(1, "rgba(255, 226, 145, 0)");
-      ctx.fillStyle = bGradR;
-      ctx.beginPath();
-      ctx.moveTo(0, -8); ctx.lineTo(W * 0.55, -55); ctx.lineTo(W * 0.55, 55); ctx.lineTo(0, 8);
-      ctx.closePath();
-      ctx.fill();
-
-      const bGradL = ctx.createLinearGradient(0, 0, -W * 0.55, 0);
-      bGradL.addColorStop(0, "rgba(255, 226, 145, 0.55)");
-      bGradL.addColorStop(1, "rgba(255, 226, 145, 0)");
-      ctx.fillStyle = bGradL;
-      ctx.beginPath();
-      ctx.moveTo(0, -8); ctx.lineTo(-W * 0.55, -55); ctx.lineTo(-W * 0.55, 55); ctx.lineTo(0, 8);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      // 5. Уютный скалистый островок / мыс по центру
-      ctx.fillStyle = "#081730";
-      ctx.beginPath();
-      ctx.moveTo(lx - 135, horizonY + 35);
-      ctx.quadraticCurveTo(lx - 70, horizonY - 12, lx, horizonY - 14);
-      ctx.quadraticCurveTo(lx + 75, horizonY - 12, lx + 140, horizonY + 35);
-      ctx.closePath();
-      ctx.fill();
-
-      // 6. Уютный домик у подножия маяка + дымок из трубы
-      const hx = lx + 26, hy = horizonY - 10;
-      // Дымок из трубы
-      if (Math.random() < 0.08) {
-        smokePuffs.push({ x: hx + 28, y: hy - 34, r: 4, alpha: 0.45 });
-      }
-      for (let i = smokePuffs.length - 1; i >= 0; i--) {
-        const sp = smokePuffs[i];
-        sp.y -= 0.45;
-        sp.x += Math.sin(time * 2 + i) * 0.25 + 0.15;
-        sp.r += 0.08;
-        sp.alpha -= 0.004;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(210, 230, 255, ${Math.max(0, sp.alpha)})`;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(215, 235, 255, ${Math.max(0, p.alpha)})`;
         ctx.fill();
-        if (sp.alpha <= 0) smokePuffs.splice(i, 1);
+        if (p.alpha <= 0) smoke.splice(i, 1);
       }
-
-      // Труба и сам домик
-      ctx.fillStyle = "#1e3a8a";
-      ctx.fillRect(hx + 24, hy - 34, 7, 14);
-      ctx.fillStyle = "#b91c1c";
-      ctx.beginPath();
-      ctx.roundRect(hx, hy - 22, 42, 24, 4);
-      ctx.fill();
-      // Крыша домика
-      ctx.fillStyle = "#172554";
-      ctx.beginPath();
-      ctx.moveTo(hx - 4, hy - 22); ctx.lineTo(hx + 21, hy - 36); ctx.lineTo(hx + 46, hy - 22);
-      ctx.closePath();
-      ctx.fill();
-      // Тёплые светящиеся окна домика
-      ctx.fillStyle = "#fde047";
-      ctx.shadowColor = "#f59e0b";
-      ctx.shadowBlur = 10;
-      ctx.fillRect(hx + 8, hy - 14, 9, 9);
-      ctx.fillRect(hx + 25, hy - 14, 9, 9);
-      ctx.shadowBlur = 0;
-
-      // 7. Мультяшный новогодний маяк
-      // Башня
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(lx - 20, horizonY - 10);
-      ctx.lineTo(lx - 13, horizonY - 112);
-      ctx.lineTo(lx + 13, horizonY - 112);
-      ctx.lineTo(lx + 20, horizonY - 10);
-      ctx.closePath();
-      ctx.fill();
-
-      // Синие полосы на башне
-      ctx.fillStyle = "#1d4ed8";
-      ctx.beginPath();
-      ctx.moveTo(lx - 18, horizonY - 38); ctx.lineTo(lx + 18, horizonY - 38);
-      ctx.lineTo(lx + 17, horizonY - 56); ctx.lineTo(lx - 17, horizonY - 56);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.beginPath();
-      ctx.moveTo(lx - 15, horizonY - 76); ctx.lineTo(lx + 15, horizonY - 76);
-      ctx.lineTo(lx + 14, horizonY - 92); ctx.lineTo(lx - 14, horizonY - 92);
-      ctx.closePath();
-      ctx.fill();
-
-      // Светящаяся дверь внизу
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.roundRect(lx - 5, horizonY - 24, 10, 14, [5, 5, 0, 0]);
-      ctx.fill();
-
-      // Фонарная комната и красная крыша
-      ctx.fillStyle = "#fef08a";
-       ctx.shadowColor = "#facc15";
-      ctx.shadowBlur = 22;
-      ctx.fillRect(lx - 11, horizonY - 130, 22, 18);
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(lx - 16, horizonY - 114, 32, 3);
-
-      ctx.fillStyle = "#dc2626";
-      ctx.beginPath();
-      ctx.moveTo(lx - 15, horizonY - 130);
-      ctx.lineTo(lx, horizonY - 148);
-      ctx.lineTo(lx + 15, horizonY - 130);
-      ctx.closePath();
-      ctx.fill();
-
-      const garlands = [
-        { x: lx - 16, y: horizonY - 26, c: "#ffd470" }, { x: lx - 4, y: horizonY - 22, c: "#72e8f5" }, { x: lx + 12, y: horizonY - 25, c: "#ff7675" },
-        { x: lx - 15, y: horizonY - 48, c: "#72e8f5" }, { x: lx, y: horizonY - 44, c: "#ffd470" }, { x: lx + 14, y: horizonY - 47, c: "#ffd470" },
-        { x: lx - 14, y: horizonY - 70, c: "#ffd470" }, { x: lx - 2, y: horizonY - 66, c: "#ff7675" }, { x: lx + 12, y: horizonY - 69, c: "#72e8f5" },
-        { x: lx - 12, y: horizonY - 96, c: "#ffd470" }, { x: lx + 1, y: horizonY - 93, c: "#72e8f5" }, { x: lx + 11, y: horizonY - 96, c: "#ff7675" }
-      ];
-      garlands.forEach((g, idx) => {
-        const tw = 0.6 + 0.4 * Math.sin(time * 4 + idx);
-        ctx.beginPath();
-        ctx.arc(g.x, g.y, 2.8, 0, Math.PI * 2);
-        ctx.fillStyle = g.c;
-        ctx.globalAlpha = tw;
-        ctx.shadowColor = g.c;
-        ctx.shadowBlur = 10;
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
-
-      drawWaveLayer(horizonY + 18, 6, 0.014, 1.4, "#0b2d5e", "rgba(114, 232, 245, 0.35)");
-      drawWaveLayer(horizonY + 58, 9, 0.011, -1.8, "#08224a", "rgba(180, 235, 255, 0.45)");
-      drawWaveLayer(horizonY + 110, 12, 0.009, 2.1, "#051836", "rgba(220, 245, 255, 0.55)");
-      drawWaveLayer(horizonY + 175, 14, 0.008, -1.5, "#030f24", "rgba(255, 255, 255, 0.45)");
 
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
         f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = f.gold ? `rgba(255, 212, 112, ${f.life})` : `rgba(114, 232, 245, ${f.life})`;
+        ctx.arc(f.x, f.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = f.gold ? `rgba(247, 213, 126, ${f.life})` : `rgba(114, 232, 245, ${f.life})`;
         ctx.fill();
         if (f.life <= 0) fireworks.splice(i, 1);
       }
 
-      requestAnimationFrame(drawCartoonScene);
+      requestAnimationFrame(drawOverlay);
     }
-    drawCartoonScene();
+    drawOverlay();
   </script>
 </body>
 </html>
