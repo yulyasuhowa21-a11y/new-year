@@ -618,6 +618,7 @@
 </head>
   <body>
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
+     <audio id="lighthouse-audio" src="music.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -706,76 +707,6 @@
   </div>
   <script>
         let realmAudioNodes = [];
-    let cozyMusicTimer = null;
-
-    function playMusicBoxNote(freq, duration = 0.9) {
-      if (!audioCtx || !isSoundOn) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = "sine";
-      osc2.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now);
-      osc2.frequency.setValueAtTime(freq * 2, now); // лёгкий хрустальный обертон шкатулки
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.065, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      const g2 = audioCtx.createGain();
-      g2.gain.value = 0.18;
-
-      osc.connect(gain);
-      osc2.connect(g2);
-      g2.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(now);
-      osc2.start(now);
-      osc.stop(now + duration + 0.05);
-      osc2.stop(now + duration + 0.05);
-    }
-
-    function startCozyLighthouseMusic() {
-      unlockAudio();
-      stopCozyLighthouseMusic();
-      if (oceanAudio && !oceanAudio.paused) oceanAudio.pause();
-
-      // Нежная новогодняя тема в стиле музыкальной шкатулки (We Wish You a Merry Christmas + Jingle Bells)
-      const melody = [
-        // "We wish you a Merry Christmas..."
-        [261.63, 420], [349.23, 420], [349.23, 220], [392.00, 220], [349.23, 220], [329.63, 220],
-        [293.66, 420], [293.66, 420], [293.66, 420],
-        [392.00, 420], [392.00, 220], [440.00, 220], [392.00, 220], [349.23, 220],
-        [329.63, 420], [261.63, 420], [261.63, 420],
-        [440.00, 420], [440.00, 220], [493.88, 220], [440.00, 220], [392.00, 220],
-        [349.23, 420], [293.66, 420], [261.63, 220], [261.63, 220],
-        [293.66, 420], [392.00, 420], [329.63, 420], [349.23, 950],
-        [0, 600],
-        // Лёгкий перебор "Jingle Bells"
-        [329.63, 260], [329.63, 260], [329.63, 520],
-        [329.63, 260], [329.63, 260], [329.63, 520],
-        [329.63, 260], [392.00, 260], [261.63, 380], [293.66, 180], [329.63, 950],
-        [0, 1100]
-      ];
-
-      let step = 0;
-      function nextNote() {
-        if (!inLighthouse || !isSoundOn) return;
-        const [freq, dur] = melody[step];
-        if (freq > 0) playMusicBoxNote(freq, Math.max(0.75, dur / 700));
-        step = (step + 1) % melody.length;
-        cozyMusicTimer = setTimeout(nextNote, dur);
-      }
-      nextNote();
-    }
-
-    function stopCozyLighthouseMusic() {
-      clearTimeout(cozyMusicTimer);
-      cozyMusicTimer = null;
-    }
 
     function stopRealmSound() {
       realmAudioNodes.forEach((n) => {
@@ -1059,22 +990,29 @@
       loop();
     }
 
-  function enterLighthouse() {
+     const lighthouseAudio = document.getElementById("lighthouse-audio");
+    if (lighthouseAudio) lighthouseAudio.volume = 0.45;
+
+    function enterLighthouse() {
       inLighthouse = true;
       inSubView = true;
       unlockAudio();
+      if (oceanAudio && !oceanAudio.paused) oceanAudio.pause();
+      if (isSoundOn && lighthouseAudio) {
+        lighthouseAudio.currentTime = 0;
+        lighthouseAudio.play().catch(() => {});
+      }
       document.getElementById("exterior-view").classList.add("zoomed-in");
       setTimeout(() => {
         document.getElementById("interior-view").classList.add("active");
         startRoomAnimation();
-        startCozyLighthouseMusic();
       }, 450);
     }
 
     function exitLighthouse() {
       inLighthouse = false;
       inSubView = false;
-      stopCozyLighthouseMusic();
+      if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
       cancelAnimationFrame(roomAnimId);
       if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
       document.getElementById("interior-view").classList.remove("active");
