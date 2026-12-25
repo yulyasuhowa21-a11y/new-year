@@ -1164,7 +1164,7 @@
       ctx.restore();
     }
 
-        function startItemBackdropFX(isWedding) {
+       function startItemBackdropFX(isWedding) {
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1180,21 +1180,21 @@
         warm: Math.random() > 0.25
       }));
 
-      // Парящие полупрозрачные фотокарточки-полароиды
-      const polaroids = Array.from({ length: 11 }, (_, i) => ({
+      // Детализированные полароидные фотокарточки с сюжетами внутри
+      const polaroids = Array.from({ length: 13 }, (_, i) => ({
         x: iw * (0.08 + Math.random() * 0.84),
-        y: ih * (0.08 + Math.random() * 0.88),
-        w: 32 + (i % 3) * 10,
-        h: 40 + (i % 3) * 12,
-        vy: 0.18 + Math.random() * 0.22,
-        rot: (Math.random() - 0.5) * 0.45,
-        rotSpeed: (Math.random() - 0.5) * 0.004,
-        phase: Math.random() * Math.PI * 2
+        y: ih * (0.06 + Math.random() * 0.88),
+        w: 44 + (i % 3) * 10,
+        h: 54 + (i % 3) * 12,
+        vy: 0.16 + Math.random() * 0.2,
+        rot: (Math.random() - 0.5) * 0.5,
+        rotSpeed: (Math.random() - 0.5) * 0.0035,
+        phase: Math.random() * Math.PI * 2,
+        scene: i % 4 // 0: закат у моря, 1: горы и луна, 2: два сердца, 3: салют/огни
       }));
 
-      // Мягкие вспышки фотокамеры
       let flashes = [];
-      let nextFlash = 1.4;
+      let nextFlash = 1.2;
 
       const hearts = Array.from({ length: 18 }, () => ({
         x: iw * (0.10 + Math.random() * 0.80),
@@ -1207,6 +1207,111 @@
       }));
 
       let it = 0;
+
+      function drawPolaroidCard(p, alpha) {
+        const pw = p.w;
+        const ph = p.h;
+        const pad = pw * 0.1;
+        const imgW = pw - pad * 2;
+        const imgH = ph * 0.68;
+
+        ictx.save();
+        ictx.translate(p.x, p.y);
+        ictx.rotate(p.rot);
+        ictx.globalAlpha = alpha;
+
+        // Мягкая тень под снимком
+        ictx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ictx.shadowBlur = 10;
+        ictx.shadowOffsetY = 4;
+
+        // Белая бумага полароида
+        ictx.fillStyle = "#fdf6e8";
+        ictx.beginPath();
+        ictx.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, 4);
+        ictx.fill();
+
+        ictx.shadowBlur = 0;
+        ictx.shadowOffsetY = 0;
+
+        // Область самого фотоснимка
+        const ix = -pw * 0.5 + pad;
+        const iy = -ph * 0.5 + pad;
+
+        const skyGrad = ictx.createLinearGradient(ix, iy, ix, iy + imgH);
+        if (p.scene === 0) {
+          // Сюжет 0: Закат над океаном
+          skyGrad.addColorStop(0, "#5c2a42");
+          skyGrad.addColorStop(0.55, "#d97a54");
+          skyGrad.addColorStop(0.56, "#1f4e78");
+          skyGrad.addColorStop(1, "#0e2942");
+          ictx.fillStyle = skyGrad;
+          ictx.fillRect(ix, iy, imgW, imgH);
+          // Солнце
+          ictx.fillStyle = "#ffe599";
+          ictx.beginPath();
+          ictx.arc(ix + imgW * 0.5, iy + imgH * 0.55, imgW * 0.16, Math.PI, 0);
+          ictx.fill();
+        } else if (p.scene === 1) {
+          // Сюжет 1: Горы и ночное небо
+          skyGrad.addColorStop(0, "#13294b");
+          skyGrad.addColorStop(1, "#2c537a");
+          ictx.fillStyle = skyGrad;
+          ictx.fillRect(ix, iy, imgW, imgH);
+          // Луна
+          ictx.fillStyle = "#fff0b8";
+          ictx.beginPath();
+          ictx.arc(ix + imgW * 0.72, iy + imgH * 0.26, imgW * 0.11, 0, Math.PI * 2);
+          ictx.fill();
+          // Силуэты гор
+          ictx.fillStyle = "#0b172a";
+          ictx.beginPath();
+          ictx.moveTo(ix, iy + imgH);
+          ictx.lineTo(ix + imgW * 0.35, iy + imgH * 0.42);
+          ictx.lineTo(ix + imgW * 0.65, iy + imgH * 0.72);
+          ictx.lineTo(ix + imgW * 0.85, iy + imgH * 0.48);
+          ictx.lineTo(ix + imgW, iy + imgH);
+          ictx.closePath();
+          ictx.fill();
+        } else if (p.scene === 2) {
+          // Сюжет 2: Тёплый портрет двух сердец
+          skyGrad.addColorStop(0, "#6e2c3e");
+          skyGrad.addColorStop(1, "#b85d6f");
+          ictx.fillStyle = skyGrad;
+          ictx.fillRect(ix, iy, imgW, imgH);
+          ictx.fillStyle = "#ffe29a";
+          ictx.beginPath();
+          ictx.arc(ix + imgW * 0.42, iy + imgH * 0.52, imgW * 0.12, 0, Math.PI * 2);
+          ictx.arc(ix + imgW * 0.58, iy + imgH * 0.52, imgW * 0.12, 0, Math.PI * 2);
+          ictx.fill();
+        } else {
+          // Сюжет 3: Огни и искры вечера
+          skyGrad.addColorStop(0, "#1c1836");
+          skyGrad.addColorStop(1, "#4a2c40");
+          ictx.fillStyle = skyGrad;
+          ictx.fillRect(ix, iy, imgW, imgH);
+          ictx.fillStyle = "#ffd470";
+          [
+            [0.3, 0.35], [0.65, 0.3], [0.5, 0.6], [0.28, 0.7], [0.72, 0.68]
+          ].forEach(([sx, sy]) => {
+            ictx.beginPath();
+            ictx.arc(ix + imgW * sx, iy + imgH * sy, 1.8, 0, Math.PI * 2);
+            ictx.fill();
+          });
+        }
+
+        // Тонкая рамка вокруг кадра и маленькое сердечко на белом нижнем поле полароида
+        ictx.strokeStyle = "rgba(80, 50, 30, 0.28)";
+        ictx.lineWidth = 0.8;
+        ictx.strokeRect(ix, iy, imgW, imgH);
+
+        ictx.fillStyle = "#c95b6b";
+        ictx.beginPath();
+        ictx.arc(0, ph * 0.37, 2.2, 0, Math.PI * 2);
+        ictx.fill();
+
+        ictx.restore();
+      }
 
       function loop() {
         if (!inItemRealm) return;
@@ -1235,64 +1340,17 @@
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
 
-          // 3. Два сияющих переплетённых обручальных кольца в глубине
-          const rx = iw * 0.5;
-          const ry = ih * 0.18 + Math.sin(it * 0.9) * 5;
-          const ringR = Math.min(iw * 0.095, 38);
-          const overlap = ringR * 0.58;
-
-          ictx.save();
-          [-overlap, overlap].forEach((offsetX, idx) => {
-            const cx = rx + offsetX;
-            // Тёплое свечение кольца
-            const rg = ictx.createRadialGradient(cx, ry, ringR * 0.7, cx, ry, ringR * 1.45);
-            rg.addColorStop(0, "rgba(247, 213, 126, 0.24)");
-            rg.addColorStop(1, "rgba(247, 213, 126, 0)");
-            ictx.fillStyle = rg;
-            ictx.beginPath(); ictx.arc(cx, ry, ringR * 1.45, 0, Math.PI * 2); ictx.fill();
-
-            // Золотой контур кольца
-            ictx.strokeStyle = "rgba(247, 213, 126, 0.55)";
-            ictx.lineWidth = 2.4;
-            ictx.shadowColor = "#f7d57e";
-            ictx.shadowBlur = 12;
-            ictx.beginPath(); ictx.arc(cx, ry, ringR, 0, Math.PI * 2); ictx.stroke();
-
-            // Бегущий солнечный блик по ободку
-            const glintAng = it * 1.2 + idx * Math.PI;
-            const gx = cx + Math.cos(glintAng) * ringR;
-            const gy = ry + Math.sin(glintAng) * ringR;
-            ictx.fillStyle = "rgba(255, 248, 215, 0.9)";
-            ictx.beginPath(); ictx.arc(gx, gy, 2.6, 0, Math.PI * 2); ictx.fill();
-          });
-          ictx.restore();
-
-          // 4. Парящие полупрозрачные фотокарточки-полароиды
+          // 3. Парящие детализированные полароидные фотокарточки
           polaroids.forEach((p) => {
             p.y -= p.vy;
             p.rot += p.rotSpeed;
             p.phase += 0.025;
-            if (p.y < -60) { p.y = ih + 60; p.x = iw * (0.08 + Math.random() * 0.84); }
-            const alpha = 0.08 + 0.09 * Math.sin(p.phase);
-
-            ictx.save();
-            ictx.translate(p.x, p.y);
-            ictx.rotate(p.rot);
-            // Белая рамка полароида
-            ictx.strokeStyle = `rgba(255, 245, 225, ${alpha * 1.9})`;
-            ictx.fillStyle = `rgba(255, 245, 225, ${alpha * 0.45})`;
-            ictx.lineWidth = 1.2;
-            ictx.beginPath();
-            ictx.roundRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h, 4);
-            ictx.fill();
-            ictx.stroke();
-            // Внутренний кадр снимка
-            ictx.fillStyle = `rgba(247, 213, 126, ${alpha * 0.7})`;
-            ictx.fillRect(-p.w * 0.38, -p.h * 0.38, p.w * 0.76, p.h * 0.58);
-            ictx.restore();
+            if (p.y < -70) { p.y = ih + 70; p.x = iw * (0.08 + Math.random() * 0.84); }
+            const alpha = 0.22 + 0.16 * Math.sin(p.phase);
+            drawPolaroidCard(p, alpha);
           });
 
-          // 5. Мягкие золотые вспышки фотокамеры
+          // 4. Мягкие вспышки фотокамеры
           if (it >= nextFlash) {
             flashes.push({
               x: iw * (0.15 + Math.random() * 0.70),
@@ -1314,7 +1372,7 @@
             ictx.beginPath(); ictx.arc(fl.x, fl.y, fl.r * 1.4, 0, Math.PI * 2); ictx.fill();
           }
 
-          // 6. Нежные мерцающие сердечки
+          // 5. Нежные мерцающие сердечки
           hearts.forEach((h) => {
             h.y -= h.vy;
             h.phase += h.speed;
