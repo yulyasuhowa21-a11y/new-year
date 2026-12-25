@@ -379,15 +379,18 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       width: 100%;
     }
-    .swipe-slide {
+      .swipe-slide {
       flex: 0 0 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
       min-height: 230px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 18px 10px 10px;
+      padding: 18px 8px 10px;
     }
     .swipe-intro-text {
       font-family: var(--serif);
@@ -410,15 +413,16 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
     }
-       .swipe-big-num {
+        .swipe-big-num {
       font-family: var(--serif);
-      font-size: clamp(25px, 6.8vw, 38px);
+      font-size: clamp(23px, 6.2vw, 34px);
       font-weight: 700;
       color: var(--gold);
-      line-height: 1.1;
+      line-height: 1.2;
       margin-bottom: 12px;
-      white-space: nowrap;
       text-shadow: 0 4px 20px rgba(247, 213, 126, 0.3);
+      text-wrap: balance;
+      max-width: 100%;
     }
     .swipe-desc {
       font-size: clamp(14px, 3.8vw, 15.5px);
