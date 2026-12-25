@@ -1164,7 +1164,7 @@
       ctx.restore();
     }
 
-        function startItemBackdropFX(isWedding) {
+    function startItemBackdropFX(isWedding) {
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1190,24 +1190,6 @@
         pink: Math.random() > 0.42
       }));
 
-      const loveWordsList = [
-        "Любовь", "Liebe", "Love", "Amour", "Amor",
-        "Amore", "Adaraya", "Kärlek", "Liefde", "Milosť",
-        "Rakastaa", "S’agapo", "Aloha", "Aşk", "Cinta"
-      ];
-
-      const floatingWords = Array.from({ length: 18 }, (_, i) => ({
-        word: loveWordsList[i % loveWordsList.length],
-        x: iw * (0.08 + Math.random() * 0.84),
-        y: ih * (0.08 + Math.random() * 0.84),
-        size: 15 + Math.random() * 13,
-        phase: (i / 18) * Math.PI * 2,
-        speed: 0.016 + Math.random() * 0.018,
-        driftX: (Math.random() - 0.5) * 0.15,
-        vy: 0.10 + Math.random() * 0.16,
-        gold: i % 3 !== 0
-      }));
-
       let it = 0;
 
       function loop() {
@@ -1216,7 +1198,6 @@
         ictx.clearRect(0, 0, iw, ih);
 
         if (isWedding) {
-          // 1. Глубокий тёплый романтический фон
           const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.38, 20, iw * 0.5, ih * 0.5, ih * 0.78);
           bg.addColorStop(0, "#3b1d24");
           bg.addColorStop(0.52, "#1c101b");
@@ -1224,7 +1205,6 @@
           ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // 2. Мягкое тёплое боке
           bokeh.forEach((b) => {
             b.y -= b.vy;
             b.phase += 0.03;
@@ -1237,31 +1217,6 @@
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
 
-          // 3. Мерцающее слово «Любовь» на разных языках мира
-          ictx.save();
-          ictx.textAlign = "center";
-          ictx.textBaseline = "middle";
-          floatingWords.forEach((fwObj) => {
-            fwObj.phase += fwObj.speed;
-            fwObj.y -= fwObj.vy;
-            fwObj.x += fwObj.driftX;
-            if (fwObj.y < ih * 0.06) {
-              fwObj.y = ih * 0.94;
-              fwObj.x = iw * (0.08 + Math.random() * 0.84);
-            }
-            const twinkle = Math.pow(0.5 + 0.5 * Math.sin(fwObj.phase), 2.2) * 0.55;
-            if (twinkle < 0.03) return;
-            ictx.font = `italic ${Math.round(fwObj.size)}px Georgia, serif`;
-            ictx.fillStyle = fwObj.gold
-              ? `rgba(247, 213, 126, ${twinkle})`
-              : `rgba(255, 192, 208, ${twinkle})`;
-            ictx.shadowColor = fwObj.gold ? "rgba(247, 213, 126, 0.75)" : "rgba(255, 175, 195, 0.7)";
-            ictx.shadowBlur = 12;
-            ictx.fillText(fwObj.word, fwObj.x, fwObj.y);
-          });
-          ictx.restore();
-
-          // 4. Мерцающие и всплывающие сердечки
           hearts.forEach((h) => {
             h.y -= h.vy;
             h.phase += h.speed;
@@ -1271,22 +1226,6 @@
             const col = h.pink ? "#ffb3c6" : "#ffd984";
             drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 12);
           });
-
-          // 5. Тонкая деревянно-золотая рамка по периметру экрана
-          const fw = 12;
-          ictx.save();
-          const woodGrad = ictx.createLinearGradient(0, 0, iw, ih);
-          woodGrad.addColorStop(0, "#7a4928");
-          woodGrad.addColorStop(0.5, "#593219");
-          woodGrad.addColorStop(1, "#3f210f");
-          ictx.strokeStyle = woodGrad;
-          ictx.lineWidth = fw * 2;
-          ictx.strokeRect(0, 0, iw, ih);
-
-          ictx.strokeStyle = "rgba(247, 213, 126, 0.82)";
-          ictx.lineWidth = 1.8;
-          ictx.strokeRect(fw, fw, iw - fw * 2, ih - fw * 2);
-          ictx.restore();
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
