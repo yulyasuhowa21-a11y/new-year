@@ -644,9 +644,31 @@
       <span class="hotspot-label">Мгновения →</span>
     </div>
   </div>
+  <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
+  <div id="sky-view" class="immersive-realm">
+    <div class="sky-aurora"></div>
+    <div id="sky-stars-layer"></div>
+    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitRealm('sky')">← Назад к маяку</button>
+    </div>
+    <div class="realm-center">
+      <div class="realm-card" id="sky-card-container"></div>
+    </div>
+  </div>
 
- <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
-  <div id="interior-view">
+  <!-- МИР 2: ГЛУБИНА ОКЕАНА («ПУТЕШЕСТВИЯ») -->
+  <div id="ocean-view" class="immersive-realm">
+    <div class="water-caustics"></div>
+    <div class="water-waves-layer"></div>
+    <div id="ocean-bubbles-layer"></div>
+    <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitRealm('ocean')">← Назад к маяку</button>
+    </div>
+    <div class="realm-center">
+      <div class="realm-card" id="ocean-card-container"></div>
+    </div>
+  </div>
+
     <div class="interior-top">
       <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);">Внутри маяка</span>
       <button class="back-outside" onclick="exitLighthouse()">← Выйти к океану</button>
