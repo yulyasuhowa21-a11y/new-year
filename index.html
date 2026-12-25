@@ -726,7 +726,6 @@
             <button class="swipe-arrow" onclick="moveSlide(1)">→</button>
           </div>
         `;
-      }
       } else if (type === "events") {
         html = `<span class="modal-tag">Бортовой журнал</span><h3 class="modal-title">События года</h3>${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">${e.date}:</strong> ${e.text}</div>`).join("")}`;
       } else if (type === "guitar") {
@@ -743,7 +742,7 @@
       }
       body.innerHTML = html;
       document.getElementById("modal-overlay").classList.add("open");
-      if (type === "lego") startModalTimer(); if (type === "routes") initSwipeCarousel();.
+      if (type === "lego") startModalTimer(); if (type === "routes") initSwipeCarousel();
     }
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
