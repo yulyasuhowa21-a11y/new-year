@@ -53,7 +53,6 @@
       object-fit: cover;
       object-position: 36% center;
       z-index: 0;
-      animation: gentlePan 24s ease-in-out infinite alternate;
     }
 
     #fx-canvas {
@@ -391,16 +390,14 @@
     <canvas id="fx-canvas"></canvas>
     <div class="vignette"></div>
 
-    <div class="scene-header">
+      <div class="scene-header">
       <h1>Огни 2026</h1>
     </div>
 
-    <!-- Единственная точка входа: внутрь маяка -->
-    <div class="hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
+    <div class="hotspot" id="lighthouse-hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
       <div class="hotspot-ring">🕯️</div>
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
-  </div>
 
   <div id="interior-view">
     <div class="interior-top">
@@ -724,14 +721,42 @@
       if (oceanGain) oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
     });
 
-     const canvas = document.getElementById("fx-canvas");
+    const bgImg = document.querySelector(".bg-art");
+    const lhHotspot = document.getElementById("lighthouse-hotspot");
+    const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, time = 0;
-    let stars = [], fireworks = [], embers = [], shootingStars = [];
+    let stars = [], fireworks = [], embers = [], shootingStars = [], smoke = [];
+
+    // Точный перевод координат самой картинки bg_cartoon.jpg (0..1) в экранные пиксели
+    function imgToScreen(nx, ny) {
+      const natW = (bgImg && bgImg.naturalWidth) ? bgImg.naturalWidth : 1024;
+      const natH = (bgImg && bgImg.naturalHeight) ? bgImg.naturalHeight : 1024;
+      const scale = Math.max(W / natW, H / natH);
+      const dispW = natW * scale;
+      const dispH = natH * scale;
+      // object-position: 36% 50%
+      const offsetX = (W - dispW) * 0.36;
+      const offsetY = (H - dispH) * 0.50;
+      return {
+        x: offsetX + nx * dispW,
+        y: offsetY + ny * dispH
+      };
+    }
+
+    function updateHotspotPosition() {
+      if (!lhHotspot) return;
+      // Координаты башни маяка на исходной картинке: 34.5% по X, 45.5% по Y
+      const pos = imgToScreen(0.345, 0.455);
+      lhHotspot.style.left = pos.x + "px";
+      lhHotspot.style.top = pos.y + "px";
+    }
 
     function initFx() {
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
+      updateHotspotPosition();
+
       stars = Array.from({ length: 95 }, () => ({
         x: Math.random() * W,
         y: Math.random() * (H * 0.44),
@@ -741,7 +766,6 @@
         gold: Math.random() > 0.45
       }));
 
-      // Парящие золотые новогодние искры
       embers = Array.from({ length: 34 }, () => ({
         x: Math.random() * W,
         y: H * (0.45 + Math.random() * 0.55),
@@ -750,6 +774,10 @@
         sway: Math.random() * Math.PI * 2,
         phase: Math.random() * Math.PI * 2
       }));
+    }
+
+    if (bgImg) {
+      bgImg.addEventListener("load", updateHotspotPosition);
     }
     window.addEventListener("resize", initFx);
     initFx();
@@ -855,11 +883,11 @@
         { x: W * 0.76, y: H * 0.26 }
       ], c3Alpha);
 
-      // 4. Вращающийся золотой луч из фонаря маяка
-      const lx = W * 0.30, ly = H * 0.255;
-      const beamAngle = Math.sin(time * 0.55) * 0.38 + 0.12;
+      // 4. Вращающийся луч ровно из фонаря маяка (координата на картинке: 34.4% X, 27.6% Y)
+      const lantern = imgToScreen(0.344, 0.276);
+      const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
-      ctx.translate(lx, ly);
+      ctx.translate(lantern.x, lantern.y);
       ctx.rotate(beamAngle);
       const beamGrad = ctx.createLinearGradient(0, 0, W * 0.65, 0);
       beamGrad.addColorStop(0, "rgba(255, 228, 148, 0.38)");
@@ -875,7 +903,25 @@
       ctx.fill();
       ctx.restore();
 
-      // 5. Парящие золотые новогодние искры (эффект бенгальских огней)
+      // 5. Живой дымок ровно из трубы домика (координата трубы на картинке: 47.4% X, 41.2% Y)
+      const chimney = imgToScreen(0.474, 0.412);
+      if (Math.random() < 0.08) {
+        smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
+      }
+      for (let i = smoke.length - 1; i >= 0; i--) {
+        const p = smoke[i];
+        p.y -= 0.42;
+        p.x += Math.sin(time * 2 + i) * 0.22 + 0.12;
+        p.r += 0.065;
+        p.alpha -= 0.004;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(220, 238, 255, ${Math.max(0, p.alpha)})`;
+        ctx.fill();
+        if (p.alpha <= 0) smoke.splice(i, 1);
+      }
+
+      // 6. Парящие золотые новогодние искры
       embers.forEach((em) => {
         em.y -= em.vy;
         em.sway += 0.025;
@@ -896,7 +942,7 @@
         ctx.restore();
       });
 
-      // 6. Салют в финале
+      // 7. Салют в финале
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
         f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
