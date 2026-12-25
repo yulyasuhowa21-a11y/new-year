@@ -644,10 +644,10 @@
       <span class="hotspot-label">Мгновения →</span>
     </div>
   </div>
-  <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
+   <!-- МИР 1: НОЧНОЕ НЕБО («МГНОВЕНИЯ») -->
   <div id="sky-view" class="immersive-realm">
     <div class="sky-aurora"></div>
-    <div id="sky-stars-layer"></div>
+    <canvas id="sky-canvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
     <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitRealm('sky')">← Назад к маяку</button>
     </div>
@@ -658,9 +658,7 @@
 
   <!-- МИР 2: ГЛУБИНА ОКЕАНА («ПУТЕШЕСТВИЯ») -->
   <div id="ocean-view" class="immersive-realm">
-    <div class="water-caustics"></div>
-    <div class="water-waves-layer"></div>
-    <div id="ocean-bubbles-layer"></div>
+    <canvas id="ocean-canvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
     <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitRealm('ocean')">← Назад к маяку</button>
     </div>
@@ -884,7 +882,6 @@
           { num: "2 новых рабочих старта", desc: "Непростые решения, новые задачи и твоё умение спокойно со всем справляться. Очень тобой горжусь" },
           { num: "442 ступени", desc: "Вверх по Чкаловской лестнице сквозь шумный фестиваль — ради самого тёплого вечера только вдвоём в любимом баре до самого закрытия" },
           { num: "1-я зимовка вдвоём", desc: "Впервые решились уехать от снега и пуховиков к тёплому океану — и встретить Новый год под шум волн" },
-          { num: "1 встреча со слонами", desc: "Увидеть этих великанов вживую на расстоянии вытянутой руки — эмоция, от которой замирает дыхание" },
           { num: "1 раз спас мне жизнь", desc: "Момент этого года, который я никогда не забуду. Рядом с тобой я точно знаю, что в любой ситуации под надёжной защитой" },
           { num: "∞ фото и видео закатов", desc: "От летних вечеров дома до огненных закатов над Индийским океаном — ни один красивый вечер не прошёл мимо нашей камеры" }
         ]
@@ -951,67 +948,264 @@
       `;
     }
 
-       let inSubView = false;
+    let inSubView = false;
+    let realmAnimId = null;
 
-    function initSkyStars() {
-      const layer = document.getElementById("sky-stars-layer");
-      if (!layer || layer.children.length > 0) return;
-      for (let i = 0; i < 65; i++) {
-        const s = document.createElement("span");
-        s.className = "sky-star";
-        const sz = (1.5 + Math.random() * 2.5).toFixed(1);
-        s.style.width = sz + "px";
-        s.style.height = sz + "px";
-        s.style.left = (Math.random() * 100).toFixed(1) + "%";
-        s.style.top = (Math.random() * 100).toFixed(1) + "%";
-        const isGold = Math.random() > 0.4;
-        s.style.background = isGold ? "#ffe69c" : "#d8f3ff";
-        s.style.boxShadow = isGold ? "0 0 8px #f7d57e" : "0 0 6px #72e8f5";
-        s.style.animationDuration = (1.4 + Math.random() * 2.6).toFixed(1) + "s";
-        s.style.animationDelay = (-Math.random() * 3).toFixed(1) + "s";
-        layer.appendChild(s);
+    function startSkyAnimation() {
+      const c = document.getElementById("sky-canvas");
+      if (!c) return;
+      const sctx = c.getContext("2d");
+      let sw = (c.width = window.innerWidth);
+      let sh = (c.height = window.innerHeight);
+
+      const sStars = Array.from({ length: 130 }, () => ({
+        x: Math.random() * sw,
+        y: Math.random() * sh,
+        r: 0.6 + Math.random() * 1.9,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.045,
+        gold: Math.random() > 0.38
+      }));
+      let meteors = [];
+      let nextMeteor = 0.8;
+      let st = 0;
+
+      function loop() {
+        if (!inSubView) return;
+        st += 0.016;
+        sctx.clearRect(0, 0, sw, sh);
+
+        // Мягкое сияние Млечного Пути по диагонали
+        const mw = sctx.createLinearGradient(0, sh * 0.15, sw, sh * 0.85);
+        mw.addColorStop(0, "rgba(114, 232, 245, 0)");
+        mw.addColorStop(0.5, "rgba(130, 175, 255, 0.07)");
+        mw.addColorStop(1, "rgba(247, 213, 126, 0)");
+        sctx.fillStyle = mw;
+        sctx.fillRect(0, 0, sw, sh);
+
+        // Мерцающие звёзды с лучиками у самых ярких
+        sStars.forEach((s) => {
+          s.phase += s.speed;
+          const a = Math.pow(0.5 + 0.5 * Math.sin(s.phase), 2.5);
+          sctx.beginPath();
+          sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          sctx.fillStyle = s.gold ? `rgba(255, 230, 150, ${a})` : `rgba(215, 244, 255, ${a})`;
+          sctx.fill();
+
+          if (s.r > 1.8 && a > 0.7) {
+            sctx.strokeStyle = s.gold ? `rgba(255, 230, 150, ${a * 0.45})` : `rgba(215, 244, 255, ${a * 0.45})`;
+            sctx.lineWidth = 0.8;
+            sctx.beginPath();
+            sctx.moveTo(s.x - s.r * 3, s.y); sctx.lineTo(s.x + s.r * 3, s.y);
+            sctx.moveTo(s.x, s.y - s.r * 3); sctx.lineTo(s.x, s.y + s.r * 3);
+            sctx.stroke();
+          }
+        });
+
+        // Частые падающие звёзды
+        if (st >= nextMeteor) {
+          meteors.push({
+            x: sw * (0.05 + Math.random() * 0.75),
+            y: sh * (0.04 + Math.random() * 0.35),
+            vx: 5.2 + Math.random() * 3.5,
+            vy: 2.1 + Math.random() * 1.8,
+            life: 1
+          });
+          nextMeteor = st + 2.2 + Math.random() * 2.8;
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx; m.y += m.vy; m.life -= 0.022;
+          const g = sctx.createLinearGradient(m.x, m.y, m.x - m.vx * 11, m.y - m.vy * 11);
+          g.addColorStop(0, `rgba(255, 242, 195, ${m.life})`);
+          g.addColorStop(1, "rgba(255, 242, 195, 0)");
+          sctx.strokeStyle = g;
+          sctx.lineWidth = 2.2;
+          sctx.beginPath();
+          sctx.moveTo(m.x, m.y);
+          sctx.lineTo(m.x - m.vx * 11, m.y - m.vy * 11);
+          sctx.stroke();
+          if (m.life <= 0) meteors.splice(i, 1);
+        }
+
+        realmAnimId = requestAnimationFrame(loop);
       }
+      cancelAnimationFrame(realmAnimId);
+      loop();
     }
 
-    function initOceanBubbles() {
-      const layer = document.getElementById("ocean-bubbles-layer");
-      if (!layer || layer.children.length > 0) return;
-      for (let i = 0; i < 28; i++) {
-        const b = document.createElement("span");
-        b.className = "ocean-bubble";
-        const sz = (4 + Math.random() * 11).toFixed(0);
-        b.style.width = sz + "px";
-        b.style.height = sz + "px";
-        b.style.left = (Math.random() * 100).toFixed(1) + "%";
-        b.style.animationDuration = (5 + Math.random() * 7).toFixed(1) + "s";
-        b.style.animationDelay = (-Math.random() * 10).toFixed(1) + "s";
-        layer.appendChild(b);
+    function startOceanAnimation() {
+      const c = document.getElementById("ocean-canvas");
+      if (!c) return;
+      const octx = c.getContext("2d");
+      let ow = (c.width = window.innerWidth);
+      let oh = (c.height = window.innerHeight);
+
+      const bubbles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * ow,
+        y: Math.random() * oh,
+        r: 1.5 + Math.random() * 4.5,
+        vy: 0.45 + Math.random() * 1.1,
+        wobble: Math.random() * Math.PI * 2
+      }));
+
+      const fishSchool = Array.from({ length: 14 }, (_, idx) => ({
+        x: Math.random() * ow,
+        y: oh * (0.28 + Math.random() * 0.42),
+        vx: 0.55 + Math.random() * 0.45,
+        size: 5 + (idx % 4) * 2.2,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      let turtle = { x: -80, y: oh * 0.24, vx: 0.42 };
+      let ot = 0;
+
+      function loop() {
+        if (!inSubView) return;
+        ot += 0.016;
+
+        // Глубокий градиент толщи океана
+        const bg = octx.createLinearGradient(0, 0, 0, oh);
+        bg.addColorStop(0, "#1d7ea8");
+        bg.addColorStop(0.28, "#0c4b75");
+        bg.addColorStop(0.7, "#052344");
+        bg.addColorStop(1, "#020e21");
+        octx.fillStyle = bg;
+        octx.fillRect(0, 0, ow, oh);
+
+        // Солнечные лучи сквозь толщу воды (God Rays)
+        octx.save();
+        for (let r = 0; r < 6; r++) {
+          const rx = ow * (0.12 + r * 0.16) + Math.sin(ot * 0.7 + r) * 24;
+          const rayGrad = octx.createLinearGradient(rx, 0, rx + 55, oh * 0.78);
+          rayGrad.addColorStop(0, "rgba(175, 248, 255, 0.18)");
+          rayGrad.addColorStop(0.5, "rgba(114, 232, 245, 0.06)");
+          rayGrad.addColorStop(1, "rgba(114, 232, 245, 0)");
+          octx.fillStyle = rayGrad;
+          octx.beginPath();
+          octx.moveTo(rx - 18, 0);
+          octx.lineTo(rx + 28, 0);
+          octx.lineTo(rx + 125, oh * 0.78);
+          octx.lineTo(rx + 15, oh * 0.78);
+          octx.closePath();
+          octx.fill();
+        }
+        octx.restore();
+
+        // Колышущаяся поверхность воды наверху
+        octx.fillStyle = "rgba(195, 250, 255, 0.16)";
+        octx.beginPath();
+        octx.moveTo(0, 0);
+        for (let x = 0; x <= ow; x += 20) {
+          const wy = 24 + Math.sin(x * 0.025 + ot * 2.2) * 6 + Math.cos(x * 0.05 - ot * 1.5) * 3;
+          octx.lineTo(x, wy);
+        }
+        octx.lineTo(ow, 0);
+        octx.closePath();
+        octx.fill();
+
+        // Силуэт морской черепахи вдали
+        turtle.x += turtle.vx;
+        if (turtle.x > ow + 100) { turtle.x = -100; turtle.y = oh * (0.18 + Math.random() * 0.2); }
+        const ty = turtle.y + Math.sin(ot * 1.5) * 6;
+        octx.save();
+        octx.translate(turtle.x, ty);
+        octx.fillStyle = "rgba(4, 24, 48, 0.42)";
+        octx.beginPath(); octx.ellipse(0, 0, 22, 11, -0.08, 0, Math.PI * 2); octx.fill();
+        octx.beginPath(); octx.ellipse(25, -2, 7, 4.5, 0.1, 0, Math.PI * 2); octx.fill();
+        const flap = Math.sin(ot * 3.2) * 0.45;
+        octx.save(); octx.translate(6, 6); octx.rotate(flap);
+        octx.beginPath(); octx.ellipse(0, 10, 4.5, 14, 0.3, 0, Math.PI * 2); octx.fill();
+        octx.restore(); octx.restore();
+
+        // Косяк рыбок на глубине
+        fishSchool.forEach((f) => {
+          f.x += f.vx;
+          f.phase += 0.14;
+          if (f.x > ow + 30) f.x = -30;
+          const fy = f.y + Math.sin(ot * 1.4 + f.phase * 0.2) * 8;
+          octx.fillStyle = "rgba(130, 232, 248, 0.26)";
+          octx.beginPath();
+          octx.ellipse(f.x, fy, f.size, f.size * 0.42, 0, 0, Math.PI * 2);
+          octx.fill();
+          const tailWag = Math.sin(f.phase) * 2.5;
+          octx.beginPath();
+          octx.moveTo(f.x - f.size, fy);
+          octx.lineTo(f.x - f.size - 5, fy - 3.5 + tailWag);
+          octx.lineTo(f.x - f.size - 5, fy + 3.5 + tailWag);
+          octx.closePath();
+          octx.fill();
+        });
+
+        // Рельеф морского дна и колышущиеся водоросли внизу
+        octx.fillStyle = "rgba(2, 11, 26, 0.72)";
+        octx.beginPath();
+        octx.moveTo(0, oh);
+        octx.lineTo(0, oh - 46);
+        octx.quadraticCurveTo(ow * 0.3, oh - 68, ow * 0.62, oh - 38);
+        octx.quadraticCurveTo(ow * 0.85, oh - 22, ow, oh - 52);
+        octx.lineTo(ow, oh);
+        octx.closePath();
+        octx.fill();
+
+        for (let k = 0; k < 14; k++) {
+          const kx = (ow / 13) * k + 12;
+          const kh = 38 + (k % 4) * 18;
+          const sway = Math.sin(ot * 1.8 + k) * 9;
+          octx.strokeStyle = "rgba(18, 92, 118, 0.55)";
+          octx.lineWidth = 3.2;
+          octx.lineCap = "round";
+          octx.beginPath();
+          octx.moveTo(kx, oh - 25);
+          octx.quadraticCurveTo(kx + sway * 0.5, oh - 25 - kh * 0.5, kx + sway, oh - 25 - kh);
+          octx.stroke();
+        }
+
+        // Поднимающиеся воздушные пузырьки с бликами
+        bubbles.forEach((b) => {
+          b.y -= b.vy;
+          b.wobble += 0.04;
+          b.x += Math.sin(b.wobble) * 0.4;
+          if (b.y < -15) { b.y = oh + 15; b.x = Math.random() * ow; }
+          octx.strokeStyle = "rgba(195, 248, 255, 0.45)";
+          octx.lineWidth = 1;
+          octx.beginPath();
+          octx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          octx.stroke();
+          octx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          octx.beginPath();
+          octx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.25, 0, Math.PI * 2);
+          octx.fill();
+        });
+
+        realmAnimId = requestAnimationFrame(loop);
       }
+      cancelAnimationFrame(realmAnimId);
+      loop();
     }
 
     function enterRealm(realm) {
       inSubView = true;
       const ext = document.getElementById("exterior-view");
-      // Очищаем оба контейнера перед открытием, чтобы не было дубликатов при повторном входе
       document.getElementById("sky-card-container").innerHTML = "";
       document.getElementById("ocean-card-container").innerHTML = "";
 
       if (realm === "sky") {
-        initSkyStars();
         document.getElementById("sky-card-container").innerHTML = buildSwipeDeckHTML("moments");
         ext.classList.add("zoom-sky");
         setTimeout(() => {
           document.getElementById("sky-view").classList.add("active");
           initSwipeCarousel();
+          startSkyAnimation();
         }, 420);
         startRealmSound("sky");
       } else if (realm === "ocean") {
-        initOceanBubbles();
         document.getElementById("ocean-card-container").innerHTML = buildSwipeDeckHTML("routes");
         ext.classList.add("zoom-ocean");
         setTimeout(() => {
           document.getElementById("ocean-view").classList.add("active");
           initSwipeCarousel();
+          startOceanAnimation();
         }, 420);
         startRealmSound("ocean");
       }
@@ -1019,6 +1213,7 @@
 
     function exitRealm(realm) {
       inSubView = false;
+      cancelAnimationFrame(realmAnimId);
       stopRealmSound();
       if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
       const ext = document.getElementById("exterior-view");
