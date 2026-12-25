@@ -705,6 +705,7 @@
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
  <audio id="lighthouse-audio" src="music.mp3" loop preload="auto"></audio>
  <audio id="wedding-audio" src="wedding.mp3" loop preload="auto"></audio>
+ <audio id="coffee-audio" src="coffee.mp3" loop preload="auto"></audio>   
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -1159,6 +1160,8 @@
     if (lighthouseAudio) lighthouseAudio.volume = 0.45;
     const weddingAudio = document.getElementById("wedding-audio");
     if (weddingAudio) weddingAudio.volume = 0.55;
+    const coffeeAudio = document.getElementById("coffee-audio");
+    if (coffeeAudio) coffeeAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
 
@@ -1571,14 +1574,20 @@
       body.innerHTML = buildRoomItemHTML(type);
       realm.classList.toggle("theme-wedding", type === "wedding");
 
-      // Переключаем музыку для свадебной рамки на wedding.mp3
-      if (type === "wedding") {
-        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-        if (isSoundOn && weddingAudio) {
-          weddingAudio.currentTime = 0;
-          weddingAudio.play().catch(() => {});
-        }
-      }
+       // Переключаем музыку для свадебной рамки и кофе
+   if (type === "wedding") {
+     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+     if (isSoundOn && weddingAudio) {
+       weddingAudio.currentTime = 0;
+       weddingAudio.play().catch(() => {});
+     }
+   } else if (type === "coffee") {
+     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+     if (isSoundOn && coffeeAudio) {
+       coffeeAudio.currentTime = 0;
+       coffeeAudio.play().catch(() => {});
+     }
+   }
 
       interior.classList.add("zooming-item");
       setTimeout(() => {
@@ -1594,7 +1603,7 @@
       cancelAnimationFrame(itemAnimId);
       clearInterval(timerInterval);
 
-      if (weddingAudio && !weddingAudio.paused) weddingAudio.pause();
+      if (coffeeAudio && !coffeeAudio.paused) coffeeAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
