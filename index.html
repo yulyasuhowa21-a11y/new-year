@@ -120,9 +120,17 @@
       pointer-events: none;
     }
 
+      .scene-header {
+      position: absolute;
+      top: 28px; left: 20px; right: 20px;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+    }
+
     .scene-header h1 {
       font-family: var(--serif);
-      font-size: clamp(32px, 8vw, 46px);
+      font-size: clamp(23px, 5.8vw, 34px);
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
@@ -381,6 +389,17 @@
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
     <div class="vignette"></div>
+    <canvas id="fx-canvas"></canvas>
+    <div class="vignette"></div>
+
+    <div class="scene-header">
+      <h1>Наш 2026 год в тёплых моментах</h1>
+    </div>
+
+    <div class="hotspot" id="lighthouse-hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Войти в маяк →</span>
+    </div>
 
     <div class="hotspot" id="lighthouse-hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
       <div class="hotspot-ring">✦</div>
