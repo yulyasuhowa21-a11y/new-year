@@ -376,7 +376,7 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   </style>
 </head>
-<body>
+  <body>
 
   <header class="top-bar">
     <div class="pill">
@@ -393,31 +393,12 @@
 
     <div class="scene-header">
       <h1>Огни 2026</h1>
-      <p>Нажми на созвездие в небе, волны или войди внутрь маяка</p>
     </div>
 
-    <!-- Созвездие Якоря слева в небе -->
-    <div class="hotspot" style="top: 23%; left: 16%;" onclick="openModal('constellation')">
-      <div class="hotspot-ring">⚓</div>
-      <span class="hotspot-label">Созвездие 2026</span>
-    </div>
-
-    <!-- Созвездие справа в небе -->
-    <div class="hotspot" style="top: 25%; left: 77%;" onclick="openModal('stats')">
-      <div class="hotspot-ring">✦</div>
-      <span class="hotspot-label">Цифры года</span>
-    </div>
-
-    <!-- Вход внутрь маяка (на башне) -->
-    <div class="hotspot" style="top: 45%; left: 32%;" onclick="enterLighthouse()">
+    <!-- Единственная точка входа: внутрь маяка -->
+    <div class="hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
       <div class="hotspot-ring">🕯️</div>
       <span class="hotspot-label">Войти в маяк →</span>
-    </div>
-
-    <!-- Океан и волны внизу справа -->
-    <div class="hotspot" style="top: 76%; left: 74%;" onclick="openModal('ocean')">
-      <div class="hotspot-ring">🌊</div>
-      <span class="hotspot-label">Шри-Ланка // Декабрь</span>
     </div>
   </div>
 
@@ -525,25 +506,15 @@
       <div id="modal-body"></div>
     </div>
   </div>
-    <script>
+  <script>
     const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
-      constellation: {
-        tag: "Созвездие Якоря // 20.08.2026",
-        title: "Наша главная координата",
-        text: "20 августа 2026 года два маршрута официально соединились в один. Вот сколько времени мы уже в статусе мужа и жены:"
-      },
       stats: [
         { num: "365", label: "Дней в движении" },
         { num: "20.08", label: "Главный день года" },
         { num: "42+", label: "Крышечек в коллекции" },
         { num: "100%", label: "Надёжности рядом с тобой" }
       ],
-      ocean: {
-        tag: "Индийский океан // Декабрь 2026",
-        title: "Финиш года у тёплой воды",
-        text: "Вместо снега и пуховиков — шум волн в Хиккадуве, пальмы и звёздное южное небо. Даже когда непонятно, какая точка на карте будет следующей, рядом с тобой всегда спокойно."
-      },
       lego: {
         tag: "Кают-компания // 20.08.2026",
         title: "Наша команда в маяке",
@@ -643,12 +614,8 @@
       unlockAudio();
       const body = document.getElementById("modal-body");
       let html = "";
-      if (type === "constellation") {
-        html = `<span class="modal-tag">${WORLD_DATA.constellation.tag}</span><h3 class="modal-title">${WORLD_DATA.constellation.title}</h3><p style="font-size:14px; color:var(--muted);">${WORLD_DATA.constellation.text}</p>${getWeddingTimerHTML()}`;
-      } else if (type === "stats") {
+      if (type === "stats") {
         html = `<span class="modal-tag">Навигация 2026</span><h3 class="modal-title">Год в цифрах</h3>${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}`;
-      } else if (type === "ocean") {
-        html = `<span class="modal-tag">${WORLD_DATA.ocean.tag}</span><h3 class="modal-title">${WORLD_DATA.ocean.title}</h3><p style="font-size:14.5px; color:#e2eeff;">${WORLD_DATA.ocean.text}</p>`;
       } else if (type === "lego") {
         html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "caps") {
@@ -671,16 +638,13 @@
       }
       body.innerHTML = html;
       document.getElementById("modal-overlay").classList.add("open");
-      if (type === "constellation" || type === "lego") startModalTimer();
+      if (type === "lego") startModalTimer();
     }
 
     function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
     function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
     function celebrateOutside() { closeModal(); exitLighthouse(); setTimeout(() => launchFireworks(), 500); }
 
-    /* =========================================================================
-       ЗВУК ОКЕАНА (ВКЛЮЧЁН ПО УМОЛЧАНИЮ С ПЕРВОГО КАСАНИЯ ЭКРАНА НА iOS)
-       ========================================================================= */
     let audioCtx = null, isSoundOn = true, oceanGain = null, audioUnlocked = false;
 
     function initAudioEngine() {
@@ -726,9 +690,7 @@
 
     function unlockAudio() {
       initAudioEngine();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
       if (!audioUnlocked && isSoundOn && oceanGain) {
         oceanGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
         audioUnlocked = true;
@@ -759,25 +721,20 @@
       isSoundOn = !isSoundOn;
       soundBtn.textContent = isSoundOn ? "Океан: Вкл" : "Океан: Выкл";
       soundBtn.classList.toggle("active", isSoundOn);
-      if (oceanGain) {
-        oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
-      }
+      if (oceanGain) oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
     });
 
-    /* =========================================================================
-       ЖИВАЯ АНИМАЦИЯ ПОВЕРХ bg_cartoon.jpg
-       ========================================================================= */
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let W = 0, H = 0, time = 0;
-    let stars = [], fireworks = [], smoke = [];
+    let stars = [], fireworks = [];
 
     function initFx() {
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
-      stars = Array.from({ length: 90 }, () => ({
+      stars = Array.from({ length: 95 }, () => ({
         x: Math.random() * W,
-        y: Math.random() * (H * 0.45),
+        y: Math.random() * (H * 0.44),
         r: Math.random() * 1.6 + 0.4,
         phase: Math.random() * Math.PI * 2,
         speed: 0.02 + Math.random() * 0.03,
@@ -838,33 +795,30 @@
         ctx.fill();
       });
 
-      // 2. Созвездия на небе, которые плавно загораются и гаснут по очереди
+      // 2. Созвездия, которые плавно загораются и гаснут по очереди
       const c1Alpha = Math.max(0, Math.sin(time * 0.9));
       const c2Alpha = Math.max(0, Math.sin(time * 0.9 - 2.1));
       const c3Alpha = Math.max(0, Math.sin(time * 0.9 - 4.2));
 
-      // Созвездие 1 (слева — Якорь)
       drawConstellation([
         { x: W * 0.16, y: H * 0.19 }, { x: W * 0.16, y: H * 0.25 },
         { x: W * 0.11, y: H * 0.23 }, { x: W * 0.16, y: H * 0.25 },
         { x: W * 0.21, y: H * 0.23 }
       ], c1Alpha);
 
-      // Созвездие 2 (по центру выше маяка — Корона / Лебедь)
       drawConstellation([
         { x: W * 0.44, y: H * 0.18 }, { x: W * 0.50, y: H * 0.16 },
         { x: W * 0.56, y: H * 0.19 }, { x: W * 0.52, y: H * 0.22 },
         { x: W * 0.46, y: H * 0.21 }
       ], c2Alpha);
 
-      // Созвездие 3 (справа — Южный Крест / Орион)
       drawConstellation([
         { x: W * 0.74, y: H * 0.20 }, { x: W * 0.79, y: H * 0.23 },
         { x: W * 0.85, y: H * 0.21 }, { x: W * 0.81, y: H * 0.27 },
         { x: W * 0.76, y: H * 0.26 }
       ], c3Alpha);
 
-      // 3. Вращающийся золотой луч из фонаря маяка (координаты фонаря: 30% X, 25.5% Y)
+      // 3. Вращающийся золотой луч из фонаря маяка
       const lx = W * 0.30, ly = H * 0.255;
       const beamAngle = Math.sin(time * 0.55) * 0.38 + 0.12;
       ctx.save();
@@ -884,41 +838,7 @@
       ctx.fill();
       ctx.restore();
 
-      // 4. Живой дымок ровно из трубы красного домика (61% X, 41.5% Y)
-      if (Math.random() < 0.08) {
-        smoke.push({ x: W * 0.61, y: H * 0.415, r: 3, alpha: 0.42 });
-      }
-      for (let i = smoke.length - 1; i >= 0; i--) {
-        const p = smoke[i];
-        p.y -= 0.42;
-        p.x += Math.sin(time * 2 + i) * 0.25 + 0.12;
-        p.r += 0.07;
-        p.alpha -= 0.0038;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(220, 238, 255, ${Math.max(0, p.alpha)})`;
-        ctx.fill();
-        if (p.alpha <= 0) smoke.splice(i, 1);
-      }
-
-      // 5. Накатывающие пенные волны на воде внизу (от 66% до 98% высоты)
-      for (let wIdx = 0; wIdx < 5; wIdx++) {
-        const flow = (time * 0.18 + wIdx / 5) % 1;
-        const yBase = H * (0.66 + flow * 0.30);
-        const alpha = Math.sin(flow * Math.PI) * 0.32;
-
-        ctx.beginPath();
-        for (let x = W * 0.42; x <= W; x += 18) {
-          const wy = yBase + Math.sin(x * 0.025 + time * 2.4 + wIdx) * (2.5 + flow * 3.5);
-          if (x === W * 0.42) ctx.moveTo(x, wy);
-          else ctx.lineTo(x, wy);
-        }
-        ctx.strokeStyle = `rgba(195, 238, 255, ${alpha})`;
-        ctx.lineWidth = 1.6 + flow * 1.4;
-        ctx.stroke();
-      }
-
-      // 6. Салют
+      // 4. Салют
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
         f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
