@@ -861,6 +861,31 @@
     }
     const WORLD_DATA = {
       weddingDateISO: "2026-08-20T12:00:00",
+       weddingDeck: {
+        intro: "20 августа 2026 года началась новая глава нашей истории. Теперь и навсегда наш дом там, где мы вместе — и вот сколько уже тикает наше семейное время:",
+        slides: [
+          {
+            img: "wed_1.jpg",
+            num: "230 свадебных фото",
+            desc: "В этот день мы были только вдвоём — без суеты и лишних глаз. И все 230 кадров сохранили наш собственный маленький мир"
+          },
+          {
+            img: "wedding.jpg",
+            num: "1 штраф на двоих",
+            desc: "Наше самое первое фото в статусе мужа и жены: 81 км/ч, улыбки до ушей и кольца прямо в дорожную камеру"
+          },
+          {
+            img: "wed_2.jpg",
+            num: "140 кадров в подарок",
+            desc: "Бонус к нашим обручальным кольцам, который подарил нам ещё один особенный день вдвоём перед камерой"
+          },
+          {
+            img: "wed_3.jpg",
+            num: "∞ лет впереди",
+            desc: "За спиной — три счастливых года, которые привели нас к 20 августа. А впереди — целая жизнь уже как муж и жена"
+          }
+        ]
+      },
       stats: [
         { num: "365", label: "Дней в движении" },
         { num: "20.08", label: "Главный день года" },
@@ -1160,23 +1185,34 @@
       loop();
     }
 
-    function buildRoomItemHTML(type) {
+      function buildRoomItemHTML(type) {
       if (type === "wedding") {
+        const wd = WORLD_DATA.weddingDeck;
+        const allSlides = [
+          `<div class="swipe-slide"><p class="swipe-intro-text" style="margin-bottom:14px;">${wd.intro}</p>${getWeddingTimerHTML()}<span class="swipe-hint-small">смахивай в сторону</span></div>`,
+          ...wd.slides.map((s) => `
+            <div class="swipe-slide">
+              <div class="wooden-photo-frame" style="width:100%; max-width:300px; margin-bottom:14px;">
+                <div class="wooden-photo-inner">
+                  <img src="${s.img}" alt="${s.num}" style="max-height:240px; object-fit:cover;" onerror="this.closest('.wooden-photo-frame').style.display='none'" />
+                </div>
+              </div>
+              <div class="swipe-big-num">${s.num}</div>
+              <p class="swipe-desc">${s.desc}</p>
+            </div>
+          `)
+        ];
         return `
-          <span class="modal-tag">20.08.2026 // 18:45</span>
-          <h3 class="modal-title">Начало нашей семьи</h3>
-          <div class="wooden-photo-frame">
-            <div class="wooden-photo-inner">
-              <img src="wedding_nice.jpg" alt="Наша свадьба" onerror="this.closest('.wooden-photo-frame').style.display='none'" />
+          <div class="swipe-viewport" id="swipe-viewport">
+            <div class="swipe-track" id="swipe-track">
+              ${allSlides.join("")}
             </div>
           </div>
-          <div class="wooden-photo-frame">
-            <div class="wooden-photo-inner">
-              <img src="wedding.jpg" alt="Наше первое семейное фото" onerror="this.closest('.wooden-photo-frame').style.display='none'" />
+          <div class="swipe-controls">
+            <div class="swipe-dots" id="swipe-dots">
+              ${allSlides.map((_, idx) => `<span class="s-dot ${idx === 0 ? "active" : ""}"></span>`).join("")}
             </div>
           </div>
-          <p style="font-size:14px; line-height:1.55; color:#f4e6d4;">И наш самый первый официальный семейный кадр в 18:45 — 81 км/ч, дорожная камера и кольца сразу после росписи. С этого дня и пошёл наш отсчёт:</p>
-          ${getWeddingTimerHTML()}
         `;
       } else if (type === "coffee") {
         return `<span class="modal-tag">Утренний ритуал 2026</span><h3 class="modal-title">365 утренних чашек кофе</h3><p style="font-size:14.5px; line-height:1.55; color:#dcebfa;">От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана.</p>`;
@@ -1223,7 +1259,10 @@
       setTimeout(() => {
         realm.classList.add("active");
         startItemBackdropFX(type === "wedding");
-        if (type === "wedding") startModalTimer();
+        if (type === "wedding") {
+          startModalTimer();
+          initSwipeCarousel();
+        }
       }, 420);
     }
 
@@ -1658,7 +1697,7 @@
     let totalSlidesCount = 0;
 
       function spawnCardStardust() {
-const card = document.querySelector(".immersive-realm.active .realm-card") || document.querySelector(".modal-card");
+const card = document.querySelector("#item-realm.active .item-stage-card") || document.querySelector(".immersive-realm.active .realm-card") || document.querySelector(".modal-card");
         if (!card) return;
       const rect = card.getBoundingClientRect();
       const cx = rect.width * 0.5;
