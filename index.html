@@ -892,6 +892,21 @@
             num: "∞ лет впереди",
             desc: "За спиной — три счастливых года, которые привели нас к 20 августа. А впереди — целая жизнь уже как муж и жена"
           }
+                coffeeDeck: {
+        intro: "Где бы мы ни просыпались в 2026 году — каждое наше утро начиналось одинаково: с двух чашек кофе и неспешных разговоров вдвоём.<span class='swipe-intro-lead'>Наш кофейный 2026-й</span>",
+        slides: [
+          {
+            num: "365 утренних чашек кофе",
+            desc: "От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé с видом на океан"
+          },
+          {
+            num: "1 любимая кофеварка (осталась ждать дома)",
+            desc: "Весь год она исправно будила нас ароматом свежемолотого кофе, а теперь терпеливо ждёт нашего возвращения из зимовки"
+          },
+          {
+            num: "100+ стаканчиков с собой",
+            desc: "В поездах, в ожидании рейсов в аэропортах, в перерывах на работе и на долгих прогулках, когда кофе греет руки"
+          }
         ]
       },
       stats: [
@@ -1160,7 +1175,130 @@
       ctx.restore();
     }
 
-       function startItemBackdropFX(isWedding) {
+    function drawBialettiMoka(ctx, cx, cy, scale, time) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Мягкое тёплое кофейно-золотое сияние за кофеваркой
+      const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 130);
+      glow.addColorStop(0, "rgba(247, 213, 126, 0.22)");
+      glow.addColorStop(0.55, "rgba(180, 110, 60, 0.09)");
+      glow.addColorStop(1, "rgba(180, 110, 60, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.24;
+      ctx.strokeStyle = "#f7d57e";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // 1. Нижний восьмигранный бойлер (трапеция с гранями)
+      const baseGrad = ctx.createLinearGradient(-44, 15, 44, 85);
+      baseGrad.addColorStop(0, "rgba(247, 213, 126, 0.32)");
+      baseGrad.addColorStop(0.5, "rgba(255, 240, 200, 0.45)");
+      baseGrad.addColorStop(1, "rgba(190, 140, 80, 0.25)");
+      ctx.fillStyle = baseGrad;
+
+      ctx.beginPath();
+      ctx.moveTo(-32, 16);
+      ctx.lineTo(32, 16);
+      ctx.lineTo(44, 82);
+      ctx.lineTo(-44, 82);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Вертикальные рёбра восьмигранника на нижней части
+      ctx.beginPath();
+      ctx.moveTo(-12, 16); ctx.lineTo(-16, 82);
+      ctx.moveTo(12, 16); ctx.lineTo(16, 82);
+      ctx.stroke();
+
+      // Клапан давления на бойлере
+      ctx.fillStyle = "#f7d57e";
+      ctx.beginPath(); ctx.arc(24, 34, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // 2. Тонкая талия-соединитель с резьбой
+      ctx.fillStyle = "rgba(247, 213, 126, 0.38)";
+      ctx.fillRect(-34, 8, 68, 8);
+      ctx.strokeRect(-34, 8, 68, 8);
+
+      // 3. Верхняя восьмигранная чаша для готового кофе
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.moveTo(-42, -58);
+      ctx.lineTo(42, -58);
+      ctx.lineTo(32, 8);
+      ctx.lineTo(-32, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Вертикальные рёбра восьмигранника на верхней чаше
+      ctx.beginPath();
+      ctx.moveTo(-16, -58); ctx.lineTo(-12, 8);
+      ctx.moveTo(16, -58); ctx.lineTo(12, 8);
+      ctx.stroke();
+
+      // Носик слева
+      ctx.beginPath();
+      ctx.moveTo(-42, -58);
+      ctx.lineTo(-54, -52);
+      ctx.lineTo(-40, -40);
+      ctx.stroke();
+
+      // 4. Фирменная изогнутая чёрная ручка справа
+      ctx.fillStyle = "rgba(20, 12, 10, 0.85)";
+      ctx.beginPath();
+      ctx.moveTo(39, -50);
+      ctx.quadraticCurveTo(72, -50, 72, -16);
+      ctx.quadraticCurveTo(72, 16, 48, 28);
+      ctx.lineTo(43, 21);
+      ctx.quadraticCurveTo(61, 10, 61, -16);
+      ctx.quadraticCurveTo(61, -40, 38, -40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 5. Пирамидальная крышка и фирменная ручка-кнопка сверху
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.moveTo(-44, -58);
+      ctx.lineTo(0, -76);
+      ctx.lineTo(44, -58);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(20, 12, 10, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(-8, -90, 16, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // 6. Лёгкие завитки ароматного пара из носика
+      ctx.strokeStyle = "rgba(255, 244, 215, 0.45)";
+      ctx.lineWidth = 1.6;
+      for (let s = 0; s < 2; s++) {
+        const shift = ((time * 18 + s * 22) % 44);
+        const fade = 1 - shift / 44;
+        ctx.globalAlpha = 0.35 * fade;
+        ctx.beginPath();
+        ctx.moveTo(-52, -54 - shift);
+        ctx.quadraticCurveTo(-60 + Math.sin(time * 3 + s) * 6, -64 - shift, -52, -74 - shift);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function startItemBackdropFX(itemType) {
+      const isWedding = itemType === "wedding";
+      const isCoffee = itemType === "coffee";
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1170,39 +1308,22 @@
       const bokeh = Array.from({ length: 24 }, () => ({
         x: Math.random() * iw,
         y: Math.random() * ih,
-        r: isWedding ? 4 + Math.random() * 14 : 2 + Math.random() * 10,
+        r: (isWedding || isCoffee) ? 4 + Math.random() * 14 : 2 + Math.random() * 10,
         vy: 0.16 + Math.random() * 0.3,
         phase: Math.random() * Math.PI * 2,
         warm: Math.random() > 0.25
       }));
 
-      // Детализированные полароидные фотокарточки с сюжетами внутри
-      const polaroids = Array.from({ length: 13 }, (_, i) => ({
-        x: iw * (0.08 + Math.random() * 0.84),
+      const coffeeBeans = Array.from({ length: 22 }, () => ({
+        x: iw * (0.06 + Math.random() * 0.88),
         y: ih * (0.06 + Math.random() * 0.88),
-        w: 44 + (i % 3) * 10,
-        h: 54 + (i % 3) * 12,
-        vy: 0.16 + Math.random() * 0.2,
-        rot: (Math.random() - 0.5) * 0.5,
-        rotSpeed: (Math.random() - 0.5) * 0.0035,
-        phase: Math.random() * Math.PI * 2,
-        scene: i % 4 // 0: закат у моря, 1: горы и луна, 2: два сердца, 3: салют/огни
+        rx: 6 + Math.random() * 4.5,
+        ry: 4 + Math.random() * 3,
+        vy: 0.20 + Math.random() * 0.26,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.015,
+        phase: Math.random() * Math.PI * 2
       }));
-
-      let flashes = [];
-      let nextFlash = 1.2;
-
-      const hearts = Array.from({ length: 18 }, () => ({
-        x: iw * (0.10 + Math.random() * 0.80),
-        y: ih * (0.10 + Math.random() * 0.80),
-        size: 4.5 + Math.random() * 6,
-        vy: 0.22 + Math.random() * 0.3,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.03 + Math.random() * 0.035,
-        pink: Math.random() > 0.45
-      }));
-
-      let it = 0;
 
       function drawPolaroidCard(p, alpha) {
         const pw = p.w;
@@ -1427,8 +1548,8 @@
             </div>
           </div>
         `;
-      } else if (type === "coffee") {
-        return `<span class="modal-tag">Утренний ритуал 2026</span><h3 class="modal-title">365 утренних чашек кофе</h3><p style="font-size:14.5px; line-height:1.55; color:#dcebfa;">От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана.</p>`;
+          } else if (type === "coffee") {
+        return buildSwipeDeckHTML("coffeeDeck");
       } else if (type === "caps") {
         return `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Якорь редких крышечек</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
       } else if (type === "guitar") {
@@ -1471,11 +1592,9 @@
       interior.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
-        startItemBackdropFX(type === "wedding");
-        if (type === "wedding") {
-          startModalTimer();
-          initSwipeCarousel();
-        }
+          startItemBackdropFX(type);
+        if (type === "wedding") startModalTimer();
+        if (type === "wedding" || type === "coffee") initSwipeCarousel();
       }, 420);
     }
 
