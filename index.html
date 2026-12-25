@@ -1397,8 +1397,8 @@
       let html = "";
       if (type === "stats") {
         html = `<span class="modal-tag">Навигация 2026</span><h3 class="modal-title">Год в цифрах</h3>${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}`;
-        } else if (type === "lego" || type === "wedding") {
-        html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><div style="width:100%; border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid var(--border-gold);"><img src="wedding.jpg" alt="20 августа 2026" style="width:100%; display:block; object-fit:cover; max-height:280px;" onerror="this.parentElement.style.display='none'" /></div><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
+      } else if (type === "lego" || type === "wedding") {
+        html = `<span class="modal-tag">20.08.2026 // 18:45</span><h3 class="modal-title">Наше первое семейное фото</h3><div style="width:100%; border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid var(--border-gold);"><img src="wedding.jpg" alt="20 августа 2026" style="width:100%; display:block; height:auto;" onerror="this.parentElement.style.display='none'" /></div><p style="font-size:14px; line-height:1.5; color:#e2eeff;">81 км/ч, дорожная камера и наши кольца в кадре сразу после росписи. Самый дорогой «штраф» и официальный старт нашей семьи:</p>${getWeddingTimerHTML()}`;
       } else if (type === "coffee") {
         html = `<span class="modal-tag">Утренний ритуал 2026</span><h3 class="modal-title">365 утренних чашек кофе</h3><p style="font-size:14.5px; line-height:1.55; color:#dcebfa;">От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана.</p>`;
       } else if (type === "caps") {
