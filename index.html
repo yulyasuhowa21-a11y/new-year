@@ -400,6 +400,11 @@
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
+
+    <div class="hotspot" style="top: 74%; left: 73%;" onclick="openModal('routes')">
+      <div class="hotspot-ring">🧭</div>
+      <span class="hotspot-label">География 2026</span>
+    </div>
   </div>
 
   <div id="interior-view">
@@ -430,10 +435,10 @@
             <span class="art-name">Стенд крышечек</span>
             <span class="art-sub">Коллекция 2026</span>
           </div>
-          <div class="artifact-btn" onclick="openModal('routes')">
-            <span class="art-icon">🧭</span>
-            <span class="art-name">Карта маршрута</span>
-            <span class="art-sub">География года</span>
+                <div class="artifact-btn" onclick="openModal('lego')">
+            <span class="art-icon">💍</span>
+            <span class="art-name">20 августа 2026</span>
+            <span class="art-sub">Главный день года</span>
           </div>
           <div class="artifact-btn" onclick="openModal('events')">
             <span class="art-icon">📖</span>
@@ -526,12 +531,18 @@
         { title: "6 Strings Stout", note: "За вечерние джемы на гитаре и правильную музыку." },
         { title: "Deutsch Lager", note: "За каждую победу над немецкой грамматикой." }
       ],
-      routes: [
-        "Точка 01 // Начало 2026 — планы и подготовка к большому году.",
-        "Точка 02 // 20 августа 2026 — свадьба и старт новой главы.",
-        "Точка 03 // Осень — сборы чемоданов и перелёт через океан.",
-        "Точка 04 // Декабрь — Шри-Ланка, океан и встреча 2027-го."
-      ],
+          routes: {
+        tag: "Навигация // 2026",
+        title: "География 2026 года",
+        items: [
+          { num: "2,5 страны", desc: "Таиланд, Шри-Ланка и полстраны за официальную ночёвку в транзитной зоне аэропорта Дубая (помимо родной России)." },
+          { num: "8 городов", desc: "Пенза • Нижний Новгород • Москва • Пхукет • Краби • Саратов • Дубай • Хиккадува" },
+          { num: "4 перелёта", desc: "Москва–Пхукет, Пхукет–Москва, Москва–Дубай, Дубай–Коломбо." },
+          { num: "6+ походов", desc: "Вылазки на природу с рюкзаками и видами, ради которых стоило идти пешком." },
+          { num: "~35 км за заезд", desc: "Десятки летних веломаршрутов вдвоём, когда крутили педали до приятной усталости." }
+        ],
+        summary: "От родной Пензы до тёплого берега Индийского океана. Год, в котором мы впервые попробовали сменить зимние куртки на шум прибоя."
+      },
       events: [
         { date: "Весна 2026", text: "Здесь впишем ваше яркое весеннее событие." },
         { date: "Лето 2026", text: "Подготовка к свадьбе, 20 августа и летние приключения." },
@@ -620,8 +631,13 @@
         html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "caps") {
         html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-      } else if (type === "routes") {
-        html = `<span class="modal-tag">География</span><h3 class="modal-title">Наш маршрут 2026</h3>${WORLD_DATA.routes.map((r) => `<div class="list-item">${r}</div>`).join("")}`;
+       } else if (type === "routes") {
+        html = `
+          <span class="modal-tag">${WORLD_DATA.routes.tag}</span>
+          <h3 class="modal-title">${WORLD_DATA.routes.title}</h3>
+          ${WORLD_DATA.routes.items.map((r) => `<div class="list-item"><strong style="color:var(--gold); font-size:17px;">${r.num}</strong> — ${r.desc}</div>`).join("")}
+          <p style="font-size:13.5px; color:#e2eeff; margin-top:12px; padding-top:10px; border-top:1px dashed rgba(247,213,126,0.35); font-style:italic;">${WORLD_DATA.routes.summary}</p>
+        `;
       } else if (type === "events") {
         html = `<span class="modal-tag">Бортовой журнал</span><h3 class="modal-title">События года</h3>${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">${e.date}:</strong> ${e.text}</div>`).join("")}`;
       } else if (type === "guitar") {
