@@ -141,17 +141,17 @@
       flex: 1; display: flex; align-items: center; justify-content: center;
       position: relative; z-index: 2;
     }
-    .realm-card {
-      background: rgba(8, 23, 48, 0.62);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      .realm-card {
+      background: rgba(10, 18, 38, 0.44);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--border-gold);
       border-radius: 26px;
       padding: 26px 18px 20px;
       width: 100%; max-width: 440px;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
     }
 
     .bg-art {
@@ -337,18 +337,27 @@
       pointer-events: auto;
       transform: scale(1);
     }
-      #item-realm.theme-wedding {
-      background: linear-gradient(180deg, rgba(10, 12, 24, 0.36) 0%, rgba(10, 12, 24, 0.18) 55%, rgba(10, 12, 24, 0.32) 100%),
+    #item-realm.theme-wedding {
+      background: linear-gradient(180deg, rgba(10, 12, 24, 0.30) 0%, rgba(10, 12, 24, 0.22) 55%, rgba(10, 12, 24, 0.34) 100%),
                   url("bg_wedding_frame.jpg") center center / cover no-repeat;
     }
     #item-realm.theme-wedding .item-realm-scroll {
       align-items: flex-start;
       padding-top: 14px;
     }
-    #item-realm.theme-wedding .item-stage-card {
-      background: rgba(12, 14, 26, 0.46);
+    #item-realm.theme-wedding 
+       .item-stage-card {
+      background: rgba(14, 14, 26, 0.44);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 24px 18px 22px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+      position: relative;
+      overflow: hidden;
     }
 
     /* Оформление свадебных фото как в тёплой деревянно-золотой фоторамке */
