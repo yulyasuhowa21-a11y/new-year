@@ -376,7 +376,7 @@
   </style>
 </head>
   <body>
-
+ <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
   <header class="top-bar">
     <div class="pill">
       <span class="dot-pulse"></span>
@@ -642,63 +642,32 @@
     function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
     function celebrateOutside() { closeModal(); exitLighthouse(); setTimeout(() => launchFireworks(), 500); }
 
-    let audioCtx = null, isSoundOn = true, oceanGain = null, audioUnlocked = false;
-
-    function initAudioEngine() {
-      if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AC();
-      const bufSize = 4 * audioCtx.sampleRate;
-      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-      const data = buf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < bufSize; i++) {
-        const w = Math.random() * 2 - 1;
-        b0 = 0.99765 * b0 + w * 0.099046;
-        b1 = 0.96300 * b1 + w * 0.2965164;
-        b2 = 0.57000 * b2 + w * 1.0526913;
-        data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.14;
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buf;
-      noise.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 420;
-
-      oceanGain = audioCtx.createGain();
-      oceanGain.gain.value = 0.45;
-
-      noise.connect(filter);
-      filter.connect(oceanGain);
-      oceanGain.connect(audioCtx.destination);
-      noise.start(0);
-
-      let phase = 0;
-      setInterval(() => {
-        if (!isSoundOn || !oceanGain || audioCtx.state !== "running") return;
-        phase += 0.14;
-        const surf = 0.35 + 0.35 * Math.sin(phase);
-        oceanGain.gain.setTargetAtTime(surf, audioCtx.currentTime, 0.25);
-        filter.frequency.setTargetAtTime(320 + 220 * (0.5 + 0.5 * Math.sin(phase)), audioCtx.currentTime, 0.25);
-      }, 220);
-    }
+    let audioCtx = null, isSoundOn = true, audioUnlocked = false;
+    const oceanAudio = document.getElementById("ocean-audio");
+    if (oceanAudio) oceanAudio.volume = 0.55;
 
     function unlockAudio() {
-      initAudioEngine();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      if (!audioUnlocked && isSoundOn && oceanGain) {
-        oceanGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
-        audioUnlocked = true;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      if (isSoundOn && oceanAudio && oceanAudio.paused) {
+        oceanAudio.play().then(() => {
+          audioUnlocked = true;
+        }).catch(() => {});
       }
     }
 
     window.addEventListener("touchstart", unlockAudio, { passive: true });
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("click", unlockAudio, { passive: true });
 
     function playGuitarNote(freq) {
       unlockAudio();
+      if (!audioCtx) return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = "triangle";
@@ -714,11 +683,16 @@
     const soundBtn = document.getElementById("sound-btn");
     soundBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      unlockAudio();
       isSoundOn = !isSoundOn;
       soundBtn.textContent = isSoundOn ? "Океан: Вкл" : "Океан: Выкл";
       soundBtn.classList.toggle("active", isSoundOn);
-      if (oceanGain) oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
+      if (oceanAudio) {
+        if (isSoundOn) {
+          oceanAudio.play().catch(() => {});
+        } else {
+          oceanAudio.pause();
+        }
+      }
     });
 
     const glCanvas = document.getElementById("bg-gl-canvas");
