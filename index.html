@@ -386,7 +386,7 @@
   </header>
 
   <div id="exterior-view">
-    <img src="bg_cartoon.jpg" alt="Новогодний маяк" class="bg-art" />
+<canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
     <div class="vignette"></div>
 
@@ -721,17 +721,114 @@
       if (oceanGain) oceanGain.gain.setTargetAtTime(isSoundOn ? 0.48 : 0, audioCtx.currentTime, 0.25);
     });
 
-     const bgImg = document.querySelector(".bg-art");
+    const glCanvas = document.getElementById("bg-gl-canvas");
+    const gl = glCanvas.getContext("webgl");
     const lhHotspot = document.getElementById("lighthouse-hotspot");
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
+
     let W = 0, H = 0, time = 0;
     let stars = [], fireworks = [], embers = [], shootingStars = [], smoke = [];
-    let nextMeteorTime = 4;
+    let nextMeteorTime = 5;
+
+    const bgImg = new Image();
+    bgImg.src = "bg_cartoon.jpg";
+    let imgReady = false;
+
+    const vsSource = `
+      attribute vec2 a_pos;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        v_uv.y = 1.0 - v_uv.y;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fsSource = `
+      precision highp float;
+      varying vec2 v_uv;
+      uniform sampler2D u_tex;
+      uniform vec2 u_res;
+      uniform vec2 u_imgRes;
+      uniform float u_time;
+
+      void main() {
+        float screenAspect = u_res.x / u_res.y;
+        float imgAspect = u_imgRes.x / u_imgRes.y;
+        vec2 uv = v_uv;
+
+        if (screenAspect > imgAspect) {
+          float scale = imgAspect / screenAspect;
+          uv.y = (uv.y - 0.5) * scale + 0.5;
+        } else {
+          float scale = screenAspect / imgAspect;
+          uv.x = (uv.x - 0.36) * scale + 0.36;
+        }
+
+        // Мягкое колыхание самой воды и пены на картинке (справа и внизу у скал)
+        float rightSea = smoothstep(0.54, 0.72, uv.y) * smoothstep(0.56, 0.72, uv.x);
+        float bottomCove = smoothstep(0.76, 0.88, uv.y) * smoothstep(0.32, 0.56, uv.x);
+        float waterMask = clamp(rightSea + bottomCove, 0.0, 1.0);
+
+        if (waterMask > 0.0) {
+          float w1 = sin(uv.y * 65.0 - u_time * 1.9 + uv.x * 16.0) * 0.0028;
+          float w2 = cos(uv.y * 110.0 - u_time * 2.5 - uv.x * 22.0) * 0.0014;
+          uv.x += (w1 + w2) * waterMask;
+          uv.y += w1 * 0.75 * waterMask;
+        }
+
+        vec4 col = texture2D(u_tex, clamp(uv, 0.001, 0.999));
+
+        // Лёгкий перелив света на колышущейся пене
+        if (waterMask > 0.0) {
+          float glint = sin(uv.x * 45.0 + u_time * 1.6) * cos(uv.y * 75.0 - u_time * 2.1);
+          col.rgb += vec3(0.05, 0.11, 0.18) * max(0.0, glint) * waterMask * 0.55;
+        }
+
+        gl_FragColor = col;
+      }
+    `;
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const vBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uImgRes = gl.getUniformLocation(prog, "u_imgRes");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+
+    bgImg.onload = () => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bgImg);
+      imgReady = true;
+      updateHotspotPosition();
+    };
 
     function imgToScreen(nx, ny) {
-      const natW = (bgImg && bgImg.naturalWidth) ? bgImg.naturalWidth : 1024;
-      const natH = (bgImg && bgImg.naturalHeight) ? bgImg.naturalHeight : 1024;
+      const natW = bgImg.naturalWidth || 1024;
+      const natH = bgImg.naturalHeight || 1024;
       const scale = Math.max(W / natW, H / natH);
       const dispW = natW * scale;
       const dispH = natH * scale;
@@ -751,8 +848,9 @@
     }
 
     function initFx() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
+      W = canvas.width = glCanvas.width = window.innerWidth;
+      H = canvas.height = glCanvas.height = window.innerHeight;
+      gl.viewport(0, 0, W, H);
       updateHotspotPosition();
 
       stars = Array.from({ length: 85 }, () => ({
@@ -764,7 +862,7 @@
         gold: Math.random() > 0.45
       }));
 
-      embers = Array.from({ length: 28 }, () => ({
+      embers = Array.from({ length: 26 }, () => ({
         x: Math.random() * W,
         y: H * (0.45 + Math.random() * 0.55),
         r: Math.random() * 1.8 + 0.7,
@@ -774,7 +872,6 @@
       }));
     }
 
-    if (bgImg) bgImg.addEventListener("load", updateHotspotPosition);
     window.addEventListener("resize", initFx);
     initFx();
 
@@ -792,17 +889,10 @@
       }
     }
 
-    // Поочерёдная прорисовка настоящего созвездия от звезды к звезде
     function drawSequentialConstellation(points, cyclePhase) {
-      // cyclePhase от 0 до 1: 0..0.45 прорисовка, 0.45..0.75 горит целиком, 0.75..1.0 плавно гаснет
       if (cyclePhase <= 0 || cyclePhase >= 1) return;
-
       const totalSegs = points.length - 1;
-      let fadeOut = 1;
-      if (cyclePhase > 0.75) {
-        fadeOut = 1 - (cyclePhase - 0.75) / 0.25;
-      }
-
+      let fadeOut = cyclePhase > 0.75 ? 1 - (cyclePhase - 0.75) / 0.25 : 1;
       const drawProgress = Math.min(1, cyclePhase / 0.45);
       const exactSeg = drawProgress * totalSegs;
 
@@ -812,16 +902,12 @@
       for (let i = 0; i < totalSegs; i++) {
         const segFill = Math.max(0, Math.min(1, exactSeg - i));
         if (segFill <= 0) continue;
-        const p1 = points[i];
-        const p2 = points[i + 1];
-        const curX = p1.x + (p2.x - p1.x) * segFill;
-        const curY = p1.y + (p2.y - p1.y) * segFill;
-
+        const p1 = points[i], p2 = points[i + 1];
         ctx.strokeStyle = `rgba(247, 213, 126, ${0.55 * fadeOut})`;
         ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(curX, curY);
+        ctx.lineTo(p1.x + (p2.x - p1.x) * segFill, p1.y + (p2.y - p1.y) * segFill);
         ctx.stroke();
       }
 
@@ -831,10 +917,10 @@
         const alpha = starAppear * fadeOut;
         const pt = points[i];
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 2.4, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 238, 182, ${alpha})`;
         ctx.shadowColor = "#f7d57e";
-        ctx.shadowBlur = 10 * alpha;
+        ctx.shadowBlur = 9 * alpha;
         ctx.fill();
       }
       ctx.restore();
@@ -842,6 +928,14 @@
 
     function drawOverlay() {
       time += 0.016;
+
+      if (imgReady) {
+        gl.uniform2f(uRes, W, H);
+        gl.uniform2f(uImgRes, bgImg.width, bgImg.height);
+        gl.uniform1f(uTime, time);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
       ctx.clearRect(0, 0, W, H);
 
       // 1. Мерцающие звёзды
@@ -854,7 +948,7 @@
         ctx.fill();
       });
 
-      // 2. Редкие падающие звёзды (раз в 6–12 секунд)
+      // 2. Редкие падающие звёзды
       if (time >= nextMeteorTime && shootingStars.length === 0) {
         shootingStars.push({
           x: W * (0.12 + Math.random() * 0.65),
@@ -880,45 +974,45 @@
         if (ss.life <= 0) shootingStars.splice(i, 1);
       }
 
-      // 3. Три настоящих созвездия, неспешно сменяющих друг друга (полный цикл 27 секунд)
-      const totalCycle = 27.0;
-      const slotDuration = 9.0;
+      // 3. Компактные созвездия (не задевают маяк): Большая Медведица слева, Дева и Овен справа
+      const totalCycle = 30.0;
+      const slotDuration = 10.0;
       const tMod = time % totalCycle;
 
-      // 0..9 сек: Большая Медведица (слева вверху)
+      // 0..10 сек: Большая Медведица (компактно слева от маяка)
       if (tMod < slotDuration) {
         drawSequentialConstellation([
-          { x: W * 0.08, y: H * 0.21 }, // Алькаид
-          { x: W * 0.13, y: H * 0.19 }, // Мицар
-          { x: W * 0.17, y: H * 0.21 }, // Алиот
-          { x: W * 0.21, y: H * 0.23 }, // Мегрец
-          { x: W * 0.22, y: H * 0.27 }, // Фекда
-          { x: W * 0.28, y: H * 0.27 }, // Мерак
-          { x: W * 0.27, y: H * 0.22 }, // Дубхе
-          { x: W * 0.21, y: H * 0.23 }  // замыкаем ковш
+          { x: W * 0.05, y: H * 0.19 },
+          { x: W * 0.09, y: H * 0.18 },
+          { x: W * 0.12, y: H * 0.20 },
+          { x: W * 0.15, y: H * 0.22 },
+          { x: W * 0.15, y: H * 0.26 },
+          { x: W * 0.21, y: H * 0.26 },
+          { x: W * 0.21, y: H * 0.22 },
+          { x: W * 0.15, y: H * 0.22 }
         ], tMod / slotDuration);
       }
-      // 9..18 сек: Кассиопея (буква W над маяком)
+      // 10..20 сек: Дева (Virgo — его знак, справа вверху)
       else if (tMod < slotDuration * 2) {
         drawSequentialConstellation([
-          { x: W * 0.42, y: H * 0.17 },
-          { x: W * 0.46, y: H * 0.21 },
-          { x: W * 0.50, y: H * 0.18 },
-          { x: W * 0.54, y: H * 0.22 },
-          { x: W * 0.58, y: H * 0.17 }
+          { x: W * 0.56, y: H * 0.16 },
+          { x: W * 0.63, y: H * 0.19 },
+          { x: W * 0.69, y: H * 0.17 },
+          { x: W * 0.76, y: H * 0.20 },
+          { x: W * 0.72, y: H * 0.25 },
+          { x: W * 0.63, y: H * 0.24 },
+          { x: W * 0.63, y: H * 0.19 },
+          { x: W * 0.72, y: H * 0.25 },
+          { x: W * 0.81, y: H * 0.27 }
         ], (tMod - slotDuration) / slotDuration);
       }
-      // 18..27 сек: Орион (справа в небе)
+      // 20..30 сек: Овен (Aries — ваш знак, справа)
       else {
         drawSequentialConstellation([
-          { x: W * 0.73, y: H * 0.16 }, // Бетельгейзе
-          { x: W * 0.83, y: H * 0.17 }, // Беллатрикс
-          { x: W * 0.80, y: H * 0.22 }, // Пояс 3
-          { x: W * 0.78, y: H * 0.225 }, // Пояс 2
-          { x: W * 0.76, y: H * 0.23 }, // Пояс 1
-          { x: W * 0.72, y: H * 0.29 }, // Саиф
-          { x: W * 0.84, y: H * 0.28 }, // Ригель
-          { x: W * 0.80, y: H * 0.22 }
+          { x: W * 0.58, y: H * 0.21 }, // Мезартим
+          { x: W * 0.64, y: H * 0.19 }, // Шератан
+          { x: W * 0.72, y: H * 0.20 }, // Хамаль
+          { x: W * 0.79, y: H * 0.24 }  // 41 Овна
         ], (tMod - slotDuration * 2) / slotDuration);
       }
 
@@ -929,8 +1023,8 @@
       ctx.translate(lantern.x, lantern.y);
       ctx.rotate(beamAngle);
       const beamGrad = ctx.createLinearGradient(0, 0, W * 0.65, 0);
-      beamGrad.addColorStop(0, "rgba(255, 228, 148, 0.38)");
-      beamGrad.addColorStop(0.5, "rgba(255, 228, 148, 0.14)");
+      beamGrad.addColorStop(0, "rgba(255, 228, 148, 0.36)");
+      beamGrad.addColorStop(0.5, "rgba(255, 228, 148, 0.13)");
       beamGrad.addColorStop(1, "rgba(255, 228, 148, 0)");
       ctx.fillStyle = beamGrad;
       ctx.beginPath();
@@ -960,28 +1054,7 @@
         if (p.alpha <= 0) smoke.splice(i, 1);
       }
 
-      // 6. Мягкие живые волны на воде в бухте внизу справа и у горизонта
-      for (let wIdx = 0; wIdx < 4; wIdx++) {
-        const flow = (time * 0.16 + wIdx / 4) % 1;
-        const pStart = imgToScreen(0.48, 0.82 + flow * 0.15);
-        const pEnd = imgToScreen(0.88, 0.82 + flow * 0.15);
-        const alpha = Math.sin(flow * Math.PI) * 0.28;
-
-        ctx.beginPath();
-        const steps = 16;
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          const wx = pStart.x + (pEnd.x - pStart.x) * t;
-          const wy = pStart.y + Math.sin(t * 10 + time * 2.2 + wIdx) * (2 + flow * 2.5);
-          if (s === 0) ctx.moveTo(wx, wy);
-          else ctx.lineTo(wx, wy);
-        }
-        ctx.strokeStyle = `rgba(205, 240, 255, ${alpha})`;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-
-      // 7. Парящие золотые новогодние искры
+      // 6. Парящие золотые новогодние искры
       embers.forEach((em) => {
         em.y -= em.vy;
         em.sway += 0.025;
@@ -1002,7 +1075,7 @@
         ctx.restore();
       });
 
-      // 8. Салют в финале
+      // 7. Салют в финале
       for (let i = fireworks.length - 1; i >= 0; i--) {
         const f = fireworks[i];
         f.x += f.vx; f.y += f.vy; f.vy += 0.028; f.life -= 0.014;
