@@ -471,6 +471,19 @@
       0% { text-shadow: 0 0 36px rgba(255, 232, 163, 0.95), 0 0 60px rgba(247, 213, 126, 0.7); letter-spacing: 0.06em; }
       100% { text-shadow: 0 4px 20px rgba(247, 213, 126, 0.3); letter-spacing: normal; }
     }
+    .stardust-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      animation: sparkFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
 
     @keyframes gentlePan {
       from { transform: scale(1.0) translate(0, 0); }
@@ -771,13 +784,38 @@
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
 
-      function updateActiveSlideVisual() {
+         function spawnCardStardust() {
+      const card = document.querySelector(".modal-card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const cx = rect.width * 0.5;
+      const cy = rect.height * 0.42;
+
+      for (let i = 0; i < 22; i++) {
+        const spark = document.createElement("span");
+        spark.className = "stardust-spark";
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 35 + Math.random() * 95;
+        spark.style.left = (cx + (Math.random() - 0.5) * 40) + "px";
+        spark.style.top = (cy + (Math.random() - 0.5) * 24) + "px";
+        spark.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+        spark.style.setProperty("--dy", (Math.sin(ang) * dist - 15) + "px");
+        const isGold = Math.random() > 0.25;
+        spark.style.background = isGold ? "#ffe8a3" : "#72e8f5";
+        spark.style.boxShadow = isGold ? "0 0 8px #f7d57e" : "0 0 8px #72e8f5";
+        card.appendChild(spark);
+        setTimeout(() => spark.remove(), 900);
+      }
+    }
+
+    function updateActiveSlideVisual() {
       document.querySelectorAll("#swipe-track .swipe-slide").forEach((sl, idx) => {
         sl.classList.toggle("is-active", idx === currentSlideIdx);
       });
       document.querySelectorAll("#swipe-dots .s-dot").forEach((d, idx) => {
         d.classList.toggle("active", idx === currentSlideIdx);
       });
+      spawnCardStardust();
     }
 
     function initSwipeCarousel() {
