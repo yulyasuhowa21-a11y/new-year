@@ -521,6 +521,10 @@
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Путешествия года →</span>
     </div>
+    <div class="hotspot" style="top: 36%; left: 75%;" onclick="openModal('moments')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Мгновения года →</span>
+    </div>
 
   <div id="interior-view">
     <div class="interior-top">
@@ -658,6 +662,18 @@
           { num: "∞ прогулок вдвоём", desc: "От долгих разговоров по вечерним улицам до закатов вдоль океана — когда неважно, куда идти, лишь бы вместе" }
         ]
       },
+      moments: {
+        intro: "2026-й был разным: со снегом и пальмами, с кофеваркой и Nescafé, со старыми привычками и первой зимовкой у океана.<span class='swipe-intro-lead'>Собрали его в нескольких числах</span>",
+        slides: [
+          { num: "1 семья", desc: "Главное событие нашего 2026-го, после которого в любой стране мира мы точно знаем: наш дом там, где мы вдвоём" },
+          { num: "2 переезда", desc: "Сначала из родной Пензы к океану в Хиккадуву, а затем с чемоданами с одной виллы на другую — учимся обустраивать уют где угодно" },
+          { num: "2 неба одного года", desc: "От привычной Большой Медведицы в Пензе до перевёрнутого Ориона над Индийским океаном" },
+          { num: "4 часовых пояса", desc: "От привычного московского времени дома до закатов над Индийским океаном в Хиккадуве" },
+          { num: "1-я зимовка вдвоём", desc: "Впервые решились уехать от снега и пуховиков к тёплому океану — и встретить Новый год под шум волн" },
+          { num: "365 утренних чашек кофе", desc: "От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана" },
+          { num: "∞ фото и видео закатов", desc: "От летних вечеров дома до огненных закатов над Индийским океаном — ни один красивый вечер не прошёл мимо нашей камеры" }
+        ]
+      },
 
       events: [
         { date: "Весна 2026", text: "Здесь впишем ваше яркое весеннее событие." },
@@ -747,10 +763,11 @@
         html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "caps") {
         html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-       } else if (type === "routes") {
+         } else if (type === "routes" || type === "moments") {
+        const deck = WORLD_DATA[type];
         const allSlides = [
-          `<div class="swipe-slide"><p class="swipe-intro-text">${WORLD_DATA.routes.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
-          ...WORLD_DATA.routes.slides.map((s) => `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`)
+          `<div class="swipe-slide"><p class="swipe-intro-text">${deck.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
+          ...deck.slides.map((s) => `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`)
         ];
         html = `
           <div class="swipe-viewport" id="swipe-viewport">
@@ -780,7 +797,7 @@
       }
       body.innerHTML = html;
       document.getElementById("modal-overlay").classList.add("open");
-      if (type === "lego") startModalTimer(); if (type === "routes") initSwipeCarousel();
+      if (type === "lego") startModalTimer(); if (type === "routes" || type === "moments") initSwipeCarousel();
     }
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
