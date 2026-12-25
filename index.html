@@ -189,7 +189,7 @@
     #interior-view.active { opacity: 1; pointer-events: auto; }
 
     .interior-top {
-      padding: 62px 18px 10px;
+      padding: 20px 18px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -377,27 +377,16 @@
 </head>
   <body>
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
-  <header class="top-bar">
-    <div class="pill">
-      <span class="dot-pulse"></span>
-      <span>31.12.2026 // Маяк 2027</span>
-    </div>
-    <button class="pill pill-btn active" id="sound-btn">Океан: Вкл</button>
-  </header>
-
-  <div id="exterior-view">
-<canvas id="bg-gl-canvas" class="bg-art"></canvas>
+   <div id="exterior-view">
+    <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
     <div class="vignette"></div>
 
-      <div class="scene-header">
-      <h1>Огни 2026</h1>
-    </div>
-
     <div class="hotspot" id="lighthouse-hotspot" style="top: 46%; left: 32%;" onclick="enterLighthouse()">
-      <div class="hotspot-ring">🕯️</div>
-      <span class="hotspot-label">Войти в маяк →</span>
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Огни 2026 • Войти в маяк</span>
     </div>
+  </div>
 
   <div id="interior-view">
     <div class="interior-top">
@@ -679,21 +668,6 @@
       osc.start();
       osc.stop(audioCtx.currentTime + 1.45);
     }
-
-    const soundBtn = document.getElementById("sound-btn");
-    soundBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      isSoundOn = !isSoundOn;
-      soundBtn.textContent = isSoundOn ? "Океан: Вкл" : "Океан: Выкл";
-      soundBtn.classList.toggle("active", isSoundOn);
-      if (oceanAudio) {
-        if (isSoundOn) {
-          oceanAudio.play().catch(() => {});
-        } else {
-          oceanAudio.pause();
-        }
-      }
-    });
 
     const glCanvas = document.getElementById("bg-gl-canvas");
     const gl = glCanvas.getContext("webgl");
