@@ -667,100 +667,42 @@
     </div>
   </div>
   <div id="interior-view">
-    <div class="interior-top">
-      <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);">Внутри маяка</span>
-      <button class="back-outside" onclick="exitLighthouse()">← Выйти к океану</button>
+    <img id="room-bg-img" src="room_living.jpg" class="bg-art" style="object-position: 50% center;" alt="Наша гостиная в маяке" />
+    <canvas id="room-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
+
+    <div class="interior-top" style="position:relative; z-index:20;">
+      <span style="font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); background: rgba(5,16,36,0.72); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);">Наш очаг</span>
+      <button class="back-outside" onclick="exitLighthouse()">← К маяку</button>
     </div>
 
-    <nav class="floors-nav">
-      <button class="floor-tab active" data-room="room-1" onclick="switchRoom('room-1', this)">1. Кают-компания</button>
-      <button class="floor-tab" data-room="room-2" onclick="switchRoom('room-2', this)">2. Студия</button>
-      <button class="floor-tab" data-room="room-3" onclick="switchRoom('room-3', this)">3. Вершина</button>
-    </nav>
+    <div class="hotspot room-spot" data-nx="0.67" data-ny="0.73" onclick="openModal('wedding')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">20.08.2026 →</span>
+    </div>
 
-    <div class="room-scroll">
-      <div class="room-panel active" id="room-1">
-        <div class="lego-hero-card" onclick="openModal('lego')">
-          <div class="lego-photo-frame">
-            <img src="lego.jpg" alt="Мы внутри маяка" />
-          </div>
-          <div style="font-family:var(--serif); font-size:21px; color:#fff;">Мы в кают-компании маяка</div>
-          <div style="font-size:12.5px; color:var(--gold); margin-top:3px;">Нажми, чтобы открыть историю 20.08.2026 и таймер →</div>
-        </div>
+    <div class="hotspot room-spot" data-nx="0.48" data-ny="0.78" onclick="openModal('coffee')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">365 кофе →</span>
+    </div>
 
-        <div class="artifacts-grid">
-          <div class="artifact-btn" onclick="openModal('caps')">
-            <span class="art-icon">🍺</span>
-            <span class="art-name">Стенд крышечек</span>
-            <span class="art-sub">Коллекция 2026</span>
-          </div>
-                <div class="artifact-btn" onclick="openModal('lego')">
-            <span class="art-icon">💍</span>
-            <span class="art-name">20 августа 2026</span>
-            <span class="art-sub">Главный день года</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('events')">
-            <span class="art-icon">📖</span>
-            <span class="art-name">Бортовой журнал</span>
-            <span class="art-sub">Хроника событий</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('stats')">
-            <span class="art-icon">✨</span>
-            <span class="art-name">2026 в цифрах</span>
-            <span class="art-sub">Итоги и факты</span>
-          </div>
-        </div>
-      </div>
+    <div class="hotspot room-spot" data-nx="0.49" data-ny="0.37" onclick="openModal('caps')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Крышечки →</span>
+    </div>
 
-      <div class="room-panel" id="room-2">
-        <div class="room-banner">
-          <h2>Студия звука и слов</h2>
-          <p>Средний этаж башни: здесь стоит твоя гитара, лежат тетради с немецким и крутятся главные фильмы года.</p>
-        </div>
+    <div class="hotspot room-spot" data-nx="0.28" data-ny="0.44" onclick="openModal('guitar')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Гитара →</span>
+    </div>
 
-        <div class="artifacts-grid">
-          <div class="artifact-btn" onclick="openModal('guitar')">
-            <span class="art-icon">🎸</span>
-            <span class="art-name">Акустическая гитара</span>
-            <span class="art-sub">Поиграть на струнах</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('german')">
-            <span class="art-icon">🇩🇪</span>
-            <span class="art-name">Словарь 2026</span>
-            <span class="art-sub">Deutsch & смыслы</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('cinema')">
-            <span class="art-icon">🎬</span>
-            <span class="art-name">Кинопроектор</span>
-            <span class="art-sub">Фильмы и треки</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('musicStats')">
-            <span class="art-icon">📊</span>
-            <span class="art-name">Статистика хобби</span>
-            <span class="art-sub">Песни и прогресс</span>
-          </div>
-        </div>
-      </div>
+    <div class="hotspot room-spot" data-nx="0.85" data-ny="0.63" onclick="openModal('cinema')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Кино года →</span>
+    </div>
 
-      <div class="room-panel" id="room-3">
-        <div class="room-banner">
-          <h2>Фонарная комната // 2027</h2>
-          <p>Самая высокая точка над океаном. Отсюда виден весь горизонт нового года.</p>
-        </div>
-
-        <div class="artifacts-grid">
-          <div class="artifact-btn" onclick="openModal('anchorFinale')">
-            <span class="art-icon">⚓</span>
-            <span class="art-name">Золотой Якорь</span>
-            <span class="art-sub">Главный финал 2027</span>
-          </div>
-          <div class="artifact-btn" onclick="openModal('giftOrder')">
-            <span class="art-icon">🎁</span>
-            <span class="art-name">Новогодний ордер</span>
-            <span class="art-sub">Твой подарок</span>
-          </div>
-        </div>
-      </div>
+    <div class="hotspot room-spot" data-nx="0.22" data-ny="0.21" onclick="openModal('anchorFinale')">
+      <div class="hotspot-ring">✦</div>
+      <span class="hotspot-label">Финал 2027 →</span>
     </div>
   </div>
 
@@ -918,17 +860,161 @@
       }
     };
 
+     let inLighthouse = false;
+    let roomAnimId = null;
+
+    function roomImgToScreen(nx, ny) {
+      const img = document.getElementById("room-bg-img");
+      const natW = (img && img.naturalWidth) || 768;
+      const natH = (img && img.naturalHeight) || 1344;
+      const scale = Math.max(W / natW, H / natH);
+      const dispW = natW * scale;
+      const dispH = natH * scale;
+      const offsetX = (W - dispW) * 0.50;
+      const offsetY = (H - dispH) * 0.50;
+      return { x: offsetX + nx * dispW, y: offsetY + ny * dispH };
+    }
+
+    function updateRoomHotspots() {
+      document.querySelectorAll(".room-spot").forEach((el) => {
+        const nx = parseFloat(el.dataset.nx);
+        const ny = parseFloat(el.dataset.ny);
+        const pos = roomImgToScreen(nx, ny);
+        el.style.left = pos.x + "px";
+        el.style.top = pos.y + "px";
+      });
+    }
+
+    function startRoomAnimation() {
+      const rc = document.getElementById("room-fx-canvas");
+      if (!rc) return;
+      const rctx = rc.getContext("2d");
+      rc.width = W;
+      rc.height = H;
+      updateRoomHotspots();
+
+      // Координаты огоньков гирлянд на картинке room_living.jpg
+      const garlandCoords = [
+        [0.10, 0.13], [0.22, 0.16], [0.35, 0.17], [0.51, 0.15], [0.68, 0.19], [0.83, 0.21], [0.94, 0.22],
+        [0.18, 0.26], [0.29, 0.31], [0.43, 0.34], [0.58, 0.33], [0.76, 0.32], [0.91, 0.34],
+        [0.68, 0.44], [0.72, 0.52], [0.85, 0.56], [0.96, 0.52],
+        [0.11, 0.41], [0.21, 0.43]
+      ];
+      const garlandLights = garlandCoords.map(([nx, ny], i) => ({
+        nx, ny, phase: i * 0.7, speed: 0.04 + (i % 4) * 0.015
+      }));
+
+      let steamParticles = [];
+      let fireSparks = [];
+      let rt = 0;
+
+      function loop() {
+        if (!inLighthouse) return;
+        rt += 0.016;
+        rctx.clearRect(0, 0, W, H);
+
+        // 1. Тёплое живое свечение и отблеск огня в печке-камине
+        const stove = roomImgToScreen(0.13, 0.78);
+        const firePulse = 0.85 + Math.sin(rt * 9.5) * 0.12 + Math.cos(rt * 15.2) * 0.08;
+        const fireGlow = rctx.createRadialGradient(stove.x, stove.y, 4, stove.x, stove.y, 115 * firePulse);
+        fireGlow.addColorStop(0, "rgba(255, 200, 95, 0.42)");
+        fireGlow.addColorStop(0.45, "rgba(255, 130, 45, 0.18)");
+        fireGlow.addColorStop(1, "rgba(255, 100, 20, 0)");
+        rctx.fillStyle = fireGlow;
+        rctx.beginPath();
+        rctx.arc(stove.x, stove.y, 115 * firePulse, 0, Math.PI * 2);
+        rctx.fill();
+
+        // Угольки внутри топки
+        if (Math.random() < 0.25) {
+          fireSparks.push({
+            x: stove.x + (Math.random() - 0.5) * 24,
+            y: stove.y + 12,
+            vy: 0.6 + Math.random() * 0.9,
+            life: 1
+          });
+        }
+        for (let i = fireSparks.length - 1; i >= 0; i--) {
+          const sp = fireSparks[i];
+          sp.y -= sp.vy;
+          sp.x += Math.sin(rt * 8 + i) * 0.35;
+          sp.life -= 0.035;
+          rctx.fillStyle = `rgba(255, 225, 130, ${sp.life})`;
+          rctx.beginPath();
+          rctx.arc(sp.x, sp.y, 1.6, 0, Math.PI * 2);
+          rctx.fill();
+          if (sp.life <= 0) fireSparks.splice(i, 1);
+        }
+
+        // 2. Мерцающие блики на лампочках гирлянд
+        garlandLights.forEach((glt) => {
+          glt.phase += glt.speed;
+          const p = roomImgToScreen(glt.nx, glt.ny);
+          const intensity = Math.pow(0.5 + 0.5 * Math.sin(glt.phase), 2);
+          const r = 10 + intensity * 12;
+          const g = rctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
+          g.addColorStop(0, `rgba(255, 244, 190, ${0.55 * intensity})`);
+          g.addColorStop(0.5, `rgba(255, 205, 105, ${0.24 * intensity})`);
+          g.addColorStop(1, "rgba(255, 190, 80, 0)");
+          rctx.fillStyle = g;
+          rctx.beginPath();
+          rctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          rctx.fill();
+        });
+
+        // 3. Лёгкий пар над двумя кружками кофе
+        if (Math.random() < 0.12) {
+          const mug = Math.random() > 0.5 ? roomImgToScreen(0.50, 0.72) : roomImgToScreen(0.57, 0.71);
+          steamParticles.push({ x: mug.x, y: mug.y, r: 2, alpha: 0.35, phase: Math.random() * 6 });
+        }
+        for (let i = steamParticles.length - 1; i >= 0; i--) {
+          const st = steamParticles[i];
+          st.y -= 0.45;
+          st.x += Math.sin(rt * 2.5 + st.phase) * 0.3;
+          st.r += 0.08;
+          st.alpha -= 0.005;
+          rctx.fillStyle = `rgba(255, 250, 240, ${Math.max(0, st.alpha)})`;
+          rctx.beginPath();
+          rctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          rctx.fill();
+          if (st.alpha <= 0) steamParticles.splice(i, 1);
+        }
+
+        // 4. Мягкий отблеск телевизора справа
+        const tv = roomImgToScreen(0.84, 0.65);
+        const tvPulse = 0.7 + Math.sin(rt * 3.1) * 0.25;
+        const tvGlow = rctx.createRadialGradient(tv.x, tv.y, 5, tv.x, tv.y, 65);
+        tvGlow.addColorStop(0, `rgba(165, 225, 255, ${0.18 * tvPulse})`);
+        tvGlow.addColorStop(1, "rgba(165, 225, 255, 0)");
+        rctx.fillStyle = tvGlow;
+        rctx.beginPath();
+        rctx.arc(tv.x, tv.y, 65, 0, Math.PI * 2);
+        rctx.fill();
+
+        roomAnimId = requestAnimationFrame(loop);
+      }
+      cancelAnimationFrame(roomAnimId);
+      loop();
+    }
+
     function enterLighthouse() {
+      inLighthouse = true;
       unlockAudio();
       document.getElementById("exterior-view").classList.add("zoomed-in");
-      setTimeout(() => document.getElementById("interior-view").classList.add("active"), 450);
+      setTimeout(() => {
+        document.getElementById("interior-view").classList.add("active");
+        startRoomAnimation();
+      }, 450);
       playGuitarNote(329.63);
     }
 
     function exitLighthouse() {
+      inLighthouse = false;
+      cancelAnimationFrame(roomAnimId);
       document.getElementById("interior-view").classList.remove("active");
       setTimeout(() => document.getElementById("exterior-view").classList.remove("zoomed-in"), 200);
     }
+
     function buildSwipeDeckHTML(deckKey) {
       const deck = WORLD_DATA[deckKey];
       const allSlides = [
@@ -1274,8 +1360,10 @@
       let html = "";
       if (type === "stats") {
         html = `<span class="modal-tag">Навигация 2026</span><h3 class="modal-title">Год в цифрах</h3>${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}`;
-      } else if (type === "lego") {
-        html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
+        } else if (type === "lego" || type === "wedding") {
+        html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><div style="width:100%; border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid var(--border-gold);"><img src="wedding.jpg" alt="20 августа 2026" style="width:100%; display:block; object-fit:cover; max-height:280px;" onerror="this.parentElement.style.display='none'" /></div><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
+      } else if (type === "coffee") {
+        html = `<span class="modal-tag">Утренний ритуал 2026</span><h3 class="modal-title">365 утренних чашек кофе</h3><p style="font-size:14.5px; line-height:1.55; color:#dcebfa;">От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана.</p>`;
       } else if (type === "caps") {
         html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
          } else if (type === "routes" || type === "moments") {
@@ -1312,7 +1400,7 @@
       }
       body.innerHTML = html;
       document.getElementById("modal-overlay").classList.add("open");
-      if (type === "lego") startModalTimer(); if (type === "routes" || type === "moments") initSwipeCarousel();
+      if (type === "lego" || type === "wedding") startModalTimer(); if (type === "routes" || type === "moments") initSwipeCarousel();
     }
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
