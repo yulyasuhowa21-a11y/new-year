@@ -1156,147 +1156,200 @@
       ctx.restore();
     }
 
-    function drawLegoWeddingCouple(ctx, cx, baseY, scale) {
+       function drawLegoWeddingCouple(ctx, cx, baseY, scale) {
       ctx.save();
       ctx.translate(cx, baseY);
       ctx.scale(scale, scale);
 
-      // Мягкое тёплое свечение позади пары
-      const aura = ctx.createRadialGradient(0, -110, 10, 0, -110, 175);
-      aura.addColorStop(0, "rgba(255, 226, 150, 0.36)");
-      aura.addColorStop(0.55, "rgba(255, 180, 130, 0.14)");
-      aura.addColorStop(1, "rgba(255, 180, 130, 0)");
+      // Мягкое золотое свечение позади портрета
+      const aura = ctx.createRadialGradient(0, -145, 15, 0, -145, 220);
+      aura.addColorStop(0, "rgba(255, 228, 155, 0.45)");
+      aura.addColorStop(0.55, "rgba(255, 178, 130, 0.16)");
+      aura.addColorStop(1, "rgba(255, 178, 130, 0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, -110, 175, 0, Math.PI * 2);
+      ctx.arc(0, -145, 220, 0, Math.PI * 2);
       ctx.fill();
 
-      // --- ЖЕНИХ (слева) ---
+      // --- ЖЕНИХ (крупно слева, плечом к плечу) ---
       ctx.save();
-      ctx.translate(-46, 0);
-      // Брюки
-      ctx.fillStyle = "#182947";
-      ctx.beginPath(); ctx.roundRect(-24, -68, 22, 68, 4); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(2, -68, 22, 68, 4); ctx.fill();
-      // Пиджак
-      const suitGrad = ctx.createLinearGradient(-28, -135, 28, -68);
-      suitGrad.addColorStop(0, "#243d66");
-      suitGrad.addColorStop(1, "#14233d");
+      ctx.translate(-52, 0);
+
+      // Пиджак (погрудный крупный план)
+      const suitGrad = ctx.createLinearGradient(-46, -155, 46, 0);
+      suitGrad.addColorStop(0, "#294675");
+      suitGrad.addColorStop(1, "#13223b");
       ctx.fillStyle = suitGrad;
       ctx.beginPath();
-      ctx.moveTo(-22, -134); ctx.lineTo(22, -134);
-      ctx.lineTo(27, -68); ctx.lineTo(-27, -68);
+      ctx.roundRect(-44, -152, 88, 160, [22, 22, 0, 0]);
+      ctx.fill();
+
+      // Лацканы пиджака и белая рубашка
+      ctx.fillStyle = "#f7f9fd";
+      ctx.beginPath();
+      ctx.moveTo(-16, -152); ctx.lineTo(16, -152); ctx.lineTo(0, -68);
       ctx.closePath(); ctx.fill();
-      // Белая рубашка и галстук
-      ctx.fillStyle = "#f4f7fc";
-      ctx.beginPath(); ctx.moveTo(-8, -134); ctx.lineTo(8, -134); ctx.lineTo(0, -96); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#72e8f5";
-      ctx.beginPath(); ctx.moveTo(-3, -132); ctx.lineTo(3, -132); ctx.lineTo(4, -106); ctx.lineTo(0, -100); ctx.lineTo(-4, -106); ctx.closePath(); ctx.fill();
+
+      // Галстук
+      ctx.fillStyle = "#62dce8";
+      ctx.beginPath();
+      ctx.moveTo(-5, -148); ctx.lineTo(5, -148);
+      ctx.lineTo(7, -85); ctx.lineTo(0, -74); ctx.lineTo(-7, -85);
+      ctx.closePath(); ctx.fill();
+
+      // Белая бутоньерка на лацкане
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-22, -112, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f7d57e";
+      ctx.beginPath(); ctx.arc(-22, -112, 2.5, 0, Math.PI * 2); ctx.fill();
+
       // Руки
-      ctx.fillStyle = "#1d3254";
-      ctx.beginPath(); ctx.roundRect(-34, -128, 12, 42, 6); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(22, -128, 12, 42, 6); ctx.fill();
-      // Кисти (жёлтый лего-тон)
+      ctx.fillStyle = "#1c3357";
+      ctx.beginPath(); ctx.roundRect(-56, -142, 18, 95, 9); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(38, -142, 18, 95, 9); ctx.fill();
+
+      // Кисти рук внизу (держатся за руки в центре)
       ctx.fillStyle = "#f7c948";
-      ctx.beginPath(); ctx.arc(-28, -82, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(32, -82, 7.5, 0, Math.PI * 2); ctx.fill();
-      // Шея и голова
-      ctx.fillRect(-7, -142, 14, 10);
-      const headGrad = ctx.createLinearGradient(-18, -182, 18, -140);
-      headGrad.addColorStop(0, "#ffd866");
-      headGrad.addColorStop(1, "#eab434");
+      ctx.beginPath(); ctx.arc(-47, -42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(48, -42, 11, 0, Math.PI * 2); ctx.fill();
+
+      // Шея
+      ctx.fillStyle = "#e3ad2b";
+      ctx.fillRect(-13, -166, 26, 16);
+
+      // Голова (крупный план с объёмным бликом)
+      const headGrad = ctx.createLinearGradient(-32, -238, 32, -162);
+      headGrad.addColorStop(0, "#ffe078");
+      headGrad.addColorStop(0.65, "#f7c744");
+      headGrad.addColorStop(1, "#dfa524");
       ctx.fillStyle = headGrad;
-      ctx.beginPath(); ctx.roundRect(-19, -182, 38, 42, 11); ctx.fill();
-      // Аккуратная бородка, глаза и улыбка
-      ctx.fillStyle = "#3b2518";
+      ctx.beginPath(); ctx.roundRect(-33, -238, 66, 74, 18); ctx.fill();
+
+      // Мягкий блик на лбу
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.beginPath(); ctx.ellipse(-12, -222, 10, 5, -0.2, 0, Math.PI * 2); ctx.fill();
+
+      // Аккуратная бородка и усы
+      ctx.fillStyle = "#3a2316";
       ctx.beginPath();
-      ctx.moveTo(-17, -158);
-      ctx.quadraticCurveTo(-18, -141, 0, -141);
-      ctx.quadraticCurveTo(18, -141, 17, -158);
-      ctx.lineTo(13, -158);
-      ctx.quadraticCurveTo(12, -147, 0, -147);
-      ctx.quadraticCurveTo(-12, -147, -13, -158);
+      ctx.moveTo(-30, -196);
+      ctx.quadraticCurveTo(-31, -164, 0, -164);
+      ctx.quadraticCurveTo(31, -164, 30, -196);
+      ctx.lineTo(23, -196);
+      ctx.quadraticCurveTo(21, -175, 0, -175);
+      ctx.quadraticCurveTo(-21, -175, -23, -196);
       ctx.closePath(); ctx.fill();
+
+      // Глаза с белыми бликами и улыбка
       ctx.fillStyle = "#1a1412";
-      ctx.beginPath(); ctx.arc(-7, -165, 2.6, 0, Math.PI * 2); ctx.arc(7, -165, 2.6, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#1a1412"; ctx.lineWidth = 2; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(0, -157, 6.5, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-      // Причёска
-      ctx.fillStyle = "#382216";
+      ctx.beginPath(); ctx.arc(-12, -208, 4.2, 0, Math.PI * 2); ctx.arc(12, -208, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-13.5, -209.5, 1.5, 0, Math.PI * 2); ctx.arc(10.5, -209.5, 1.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#1a1412"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0, -194, 10.5, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
+
+      // Объёмная причёска
+      ctx.fillStyle = "#362014";
       ctx.beginPath();
-      ctx.moveTo(-21, -173);
-      ctx.quadraticCurveTo(-22, -195, 2, -193);
-      ctx.quadraticCurveTo(22, -193, 21, -172);
-      ctx.quadraticCurveTo(8, -179, -21, -173);
+      ctx.moveTo(-36, -222);
+      ctx.quadraticCurveTo(-38, -260, 4, -256);
+      ctx.quadraticCurveTo(38, -256, 36, -220);
+      ctx.quadraticCurveTo(12, -232, -36, -222);
       ctx.fill();
       ctx.restore();
 
-      // --- НЕВЕСТА (справа) ---
+      // --- НЕВЕСТА (крупно справа, плечом к плечу) ---
       ctx.save();
-      ctx.translate(46, 0);
-      // Полупрозрачная фата позади
-      ctx.fillStyle = "rgba(255, 250, 245, 0.32)";
+      ctx.translate(52, 0);
+
+      // Полупрозрачная воздушная фата позади
+      ctx.fillStyle = "rgba(255, 252, 248, 0.34)";
       ctx.beginPath();
-      ctx.moveTo(-26, -184);
-      ctx.quadraticCurveTo(-44, -100, -38, -12);
-      ctx.lineTo(38, -12);
-      ctx.quadraticCurveTo(44, -100, 26, -184);
+      ctx.moveTo(-42, -242);
+      ctx.quadraticCurveTo(-72, -130, -64, 10);
+      ctx.lineTo(64, 10);
+      ctx.quadraticCurveTo(72, -130, 42, -242);
       ctx.closePath(); ctx.fill();
-      // Пышное белое платье
-      const dressGrad = ctx.createLinearGradient(0, -134, 0, 0);
+
+      // Свадебное платье (крупный план)
+      const dressGrad = ctx.createLinearGradient(0, -150, 0, 0);
       dressGrad.addColorStop(0, "#ffffff");
-      dressGrad.addColorStop(1, "#e6ecf7");
+      dressGrad.addColorStop(1, "#e4ebf7");
       ctx.fillStyle = dressGrad;
       ctx.beginPath();
-      ctx.moveTo(-19, -132); ctx.lineTo(19, -132);
-      ctx.lineTo(34, 0); ctx.lineTo(-34, 0);
+      ctx.roundRect(-38, -148, 76, 156, [22, 22, 0, 0]);
+      ctx.fill();
+
+      // Вырез платья и тонкое золотое колье
+      ctx.fillStyle = "#f7c948";
+      ctx.beginPath();
+      ctx.moveTo(-18, -148); ctx.lineTo(18, -148); ctx.lineTo(0, -124);
       ctx.closePath(); ctx.fill();
-      // Поясок с золотым акцентом
-      ctx.fillStyle = "rgba(247, 213, 126, 0.65)";
-      ctx.fillRect(-21, -92, 42, 4);
+      ctx.strokeStyle = "#f7d57e"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -144, 11, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+      // Талия с золотым пояском
+      ctx.fillStyle = "rgba(247, 213, 126, 0.75)";
+      ctx.fillRect(-38, -76, 76, 6);
+
       // Руки и кисти
       ctx.fillStyle = "#f7c948";
-      ctx.beginPath(); ctx.roundRect(-30, -126, 10, 40, 5); ctx.fill();
-      ctx.beginPath(); ctx.roundRect(20, -126, 10, 40, 5); ctx.fill();
-      ctx.beginPath(); ctx.arc(-32, -82, 7.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(25, -82, 7.5, 0, Math.PI * 2); ctx.fill();
-      // Шея и голова
-      ctx.fillRect(-7, -140, 14, 10);
-      const bHead = ctx.createLinearGradient(-18, -180, 18, -138);
-      bHead.addColorStop(0, "#ffd866");
-      bHead.addColorStop(1, "#eab434");
+      ctx.beginPath(); ctx.roundRect(-52, -138, 16, 90, 8); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(36, -138, 16, 90, 8); ctx.fill();
+      ctx.beginPath(); ctx.arc(-48, -42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(44, -42, 11, 0, Math.PI * 2); ctx.fill();
+
+      // Шея
+      ctx.fillStyle = "#e3ad2b";
+      ctx.fillRect(-12, -162, 24, 16);
+
+      // Голова
+      const bHead = ctx.createLinearGradient(-31, -234, 31, -160);
+      bHead.addColorStop(0, "#ffe078");
+      bHead.addColorStop(0.65, "#f7c744");
+      bHead.addColorStop(1, "#dfa524");
       ctx.fillStyle = bHead;
-      ctx.beginPath(); ctx.roundRect(-18, -180, 36, 40, 11); ctx.fill();
-      // Глаза и улыбка
+      ctx.beginPath(); ctx.roundRect(-31, -234, 62, 72, 18); ctx.fill();
+
+      // Глаза с бликами, румянец и улыбка
       ctx.fillStyle = "#1a1412";
-      ctx.beginPath(); ctx.arc(-7, -163, 2.5, 0, Math.PI * 2); ctx.arc(7, -163, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#b84a4a"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(0, -155, 6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-      // Длинные волнистые каштановые волосы
-      ctx.fillStyle = "#593522";
-      ctx.beginPath();
-      ctx.moveTo(-21, -172);
-      ctx.quadraticCurveTo(-22, -193, 0, -193);
-      ctx.quadraticCurveTo(22, -193, 21, -172);
-      ctx.lineTo(25, -108);
-      ctx.quadraticCurveTo(18, -104, 15, -112);
-      ctx.lineTo(15, -168);
-      ctx.quadraticCurveTo(0, -175, -15, -168);
-      ctx.lineTo(-15, -112);
-      ctx.quadraticCurveTo(-18, -104, -25, -108);
-      ctx.closePath(); ctx.fill();
-      // Цветочный ободок фаты
+      ctx.beginPath(); ctx.arc(-11, -205, 4, 0, Math.PI * 2); ctx.arc(11, -205, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff";
-      [-10, -3, 4, 11].forEach((fx) => {
-        ctx.beginPath(); ctx.arc(fx, -184, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-12.5, -206.5, 1.4, 0, Math.PI * 2); ctx.arc(9.5, -206.5, 1.4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 130, 140, 0.35)";
+      ctx.beginPath(); ctx.arc(-18, -195, 5, 0, Math.PI * 2); ctx.arc(18, -195, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#b84646"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(0, -192, 9.5, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
+
+      // Длинные волнистые каштановые локоны
+      ctx.fillStyle = "#593420";
+      ctx.beginPath();
+      ctx.moveTo(-35, -220);
+      ctx.quadraticCurveTo(-36, -256, 0, -256);
+      ctx.quadraticCurveTo(36, -256, 35, -220);
+      ctx.lineTo(42, -115);
+      ctx.quadraticCurveTo(31, -108, 25, -120);
+      ctx.lineTo(25, -214);
+      ctx.quadraticCurveTo(0, -226, -25, -214);
+      ctx.lineTo(-25, -120);
+      ctx.quadraticCurveTo(-31, -108, -42, -115);
+      ctx.closePath(); ctx.fill();
+
+      // Цветочный венок на фате
+      ctx.fillStyle = "#ffffff";
+      [-18, -6, 6, 18].forEach((fx) => {
+        ctx.beginPath(); ctx.arc(fx, -241, 5.5, 0, Math.PI * 2); ctx.fill();
       });
       ctx.restore();
 
-      // Соединённые руки в центре с золотым отблеском колец
-      ctx.fillStyle = "#fff1b8";
+      // Искорка от обручальных колец на соединённых руках
+      ctx.fillStyle = "#fff5c8";
       ctx.shadowColor = "#f7d57e";
-      ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.arc(0, -82, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(0, -42, 6, 0, Math.PI * 2); ctx.fill();
 
       ctx.restore();
     }
@@ -1376,9 +1429,9 @@
             ictx.beginPath(); ictx.arc(gx, gy + 5, 18 * pulse, 0, Math.PI * 2); ictx.fill();
           }
 
-          // 4. Чёткие свадебные лего-человечки в нижней части рамки
-          const coupleScale = Math.min(iw / 360, ih / 760) * 1.15;
-          drawLegoWeddingCouple(ictx, iw * 0.5, ih - 22, coupleScale);
+           // 4. Крупный погрудный портрет лего-молодожёнов в рамке
+          const coupleScale = Math.min(iw / 340, ih / 680) * 1.58;
+          drawLegoWeddingCouple(ictx, iw * 0.5, ih - 14, coupleScale);
 
           // 5. Мерцающие и всплывающие сердечки вокруг пары
           hearts.forEach((h) => {
