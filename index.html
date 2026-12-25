@@ -651,6 +651,7 @@
         slides: [
           { num: "2,5 страны", desc: "Если считать ночь в аэропорту Дубая" },
           { num: "11 городов", desc: "Пенза • Нижний Новгород • Москва • Саратов<br>Пхукет • Краби • Дубай • Коломбо • Хиккадува • Унаватуна • Галле" },
+          { num: "1 океан и 1 море", desc: "Тёплое Андаманское море в Таиланде и бескрайний Индийский океан на Шри-Ланке" },
           { num: "4 перелёта", desc: "Москва — Пхукет • Пхукет — Москва<br>Москва — Дубай • Дубай — Коломбо" },
           { num: "6+ походов", desc: "Выходные на природе с палаткой, костром и полной перезагрузкой подальше от городской суеты" },
           { num: "~500 км", desc: "Столько мы накатали вдвоём за летние вечера — крутили педали, ловили ветер и открывали новые маршруты" },
@@ -784,30 +785,38 @@
     let currentSlideIdx = 0;
     let totalSlidesCount = 0;
 
-         function spawnCardStardust() {
+      function spawnCardStardust() {
       const card = document.querySelector(".modal-card");
       if (!card) return;
       const rect = card.getBoundingClientRect();
       const cx = rect.width * 0.5;
-      const cy = rect.height * 0.42;
+      const cy = rect.height * 0.40;
 
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 42; i++) {
         const spark = document.createElement("span");
         spark.className = "stardust-spark";
         const ang = Math.random() * Math.PI * 2;
-        const dist = 35 + Math.random() * 95;
-        spark.style.left = (cx + (Math.random() - 0.5) * 40) + "px";
-        spark.style.top = (cy + (Math.random() - 0.5) * 24) + "px";
+        const dist = 45 + Math.random() * 145;
+        const size = (2.5 + Math.random() * 4.5).toFixed(1);
+        spark.style.width = size + "px";
+        spark.style.height = size + "px";
+        spark.style.left = (cx + (Math.random() - 0.5) * 90) + "px";
+        spark.style.top = (cy + (Math.random() - 0.5) * 40) + "px";
         spark.style.setProperty("--dx", Math.cos(ang) * dist + "px");
-        spark.style.setProperty("--dy", (Math.sin(ang) * dist - 15) + "px");
-        const isGold = Math.random() > 0.25;
-        spark.style.background = isGold ? "#ffe8a3" : "#72e8f5";
-        spark.style.boxShadow = isGold ? "0 0 8px #f7d57e" : "0 0 8px #72e8f5";
+        spark.style.setProperty("--dy", (Math.sin(ang) * dist - 20) + "px");
+        spark.style.animationDuration = (0.75 + Math.random() * 0.45).toFixed(2) + "s";
+
+        const isGold = Math.random() > 0.22;
+        spark.style.background = isGold ? "#fff0b8" : "#72e8f5";
+        spark.style.boxShadow = isGold
+          ? "0 0 12px #ffd470, 0 0 22px rgba(247, 213, 126, 0.8)"
+          : "0 0 12px #72e8f5, 0 0 20px rgba(114, 232, 245, 0.75)";
+
         card.appendChild(spark);
-        setTimeout(() => spark.remove(), 900);
+        setTimeout(() => spark.remove(), 1250);
       }
     }
-
+    
     function updateActiveSlideVisual() {
       document.querySelectorAll("#swipe-track .swipe-slide").forEach((sl, idx) => {
         sl.classList.toggle("is-active", idx === currentSlideIdx);
