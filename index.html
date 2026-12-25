@@ -391,36 +391,53 @@
     }
     .swipe-intro-text {
       font-family: var(--serif);
-      font-size: 19px;
-      line-height: 1.5;
+      font-size: clamp(17px, 4.4vw, 19.5px);
+      line-height: 1.52;
       color: #f4f8ff;
+      text-wrap: balance;
+      max-width: 340px;
+    }
+    .swipe-intro-lead {
+      display: block;
+      margin-top: 12px;
+      color: var(--gold);
+      font-size: clamp(16px, 4.2vw, 18.5px);
+    }
+    .swipe-hint-small {
+      font-size: 10px;
+      color: rgba(174, 198, 226, 0.65);
+      margin-top: 18px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
     .swipe-big-num {
       font-family: var(--serif);
-      font-size: clamp(36px, 9vw, 46px);
+      font-size: clamp(34px, 8.8vw, 46px);
       font-weight: 700;
       color: var(--gold);
       line-height: 1.1;
       margin-bottom: 12px;
       text-shadow: 0 4px 20px rgba(247, 213, 126, 0.3);
+      text-wrap: balance;
     }
     .swipe-desc {
-      font-size: 15px;
+      font-size: clamp(14px, 3.8vw, 15.5px);
       line-height: 1.55;
       color: #dcebfa;
-      max-width: 340px;
+      max-width: 330px;
+      text-wrap: balance;
     }
     .swipe-controls {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-top: 16px;
+      justify-content: center;
+      margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid rgba(145, 205, 255, 0.16);
+      border-top: 1px solid rgba(145, 205, 255, 0.14);
     }
     .swipe-dots {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
     .s-dot {
@@ -434,16 +451,6 @@
       width: 18px;
       border-radius: 999px;
       background: var(--gold);
-    }
-    .swipe-arrow {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--gold);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 15px;
-      cursor: pointer;
     }
     /* Эффект проявления из звёздной пыли при свайпе */
     .swipe-slide {
@@ -627,7 +634,7 @@
         { title: "Deutsch Lager", note: "За каждую победу над немецкой грамматикой." }
       ],
            routes: {
-        intro: "Весь 2026 год мы не сидели на месте: сменяли зимние куртки на шум прибоя, намотали сотни километров на велосипедах, ходили в походы с палаткой и просто много гуляли вдвоём — вот что из этого вышло в цифрах",
+               intro: "Весь 2026 год мы не сидели на месте: сменяли зимние куртки на шум прибоя, намотали сотни километров на велосипедах, ходили в походы с палаткой и просто много гуляли вдвоём.<span class='swipe-intro-lead'>Вот что из этого вышло в цифрах</span>",
         slides: [
           { num: "2,5 страны", desc: "Если считать ночь в аэропорту Дубая (помимо родной России)." },
           { num: "8 городов", desc: "Пенза • Нижний Новгород • Москва • Пхукет • Краби • Саратов • Дубай • Хиккадува" },
@@ -726,9 +733,9 @@
         html = `<span class="modal-tag">${WORLD_DATA.lego.tag}</span><h3 class="modal-title">${WORLD_DATA.lego.title}</h3><p style="font-size:14px; color:#e2eeff;">${WORLD_DATA.lego.text}</p>${getWeddingTimerHTML()}`;
       } else if (type === "caps") {
         html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-          } else if (type === "routes") {
+       } else if (type === "routes") {
         const allSlides = [
-          `<div class="swipe-slide"><p class="swipe-intro-text">${WORLD_DATA.routes.intro}</p><span style="font-size:11.5px; color:var(--gold); margin-top:16px; letter-spacing:0.1em; text-transform:uppercase;">Смахивай влево →</span></div>`,
+          `<div class="swipe-slide"><p class="swipe-intro-text">${WORLD_DATA.routes.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
           ...WORLD_DATA.routes.slides.map((s) => `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`)
         ];
         html = `
@@ -738,11 +745,9 @@
             </div>
           </div>
           <div class="swipe-controls">
-            <button class="swipe-arrow" onclick="moveSlide(-1)">←</button>
             <div class="swipe-dots" id="swipe-dots">
               ${allSlides.map((_, idx) => `<span class="s-dot ${idx === 0 ? "active" : ""}"></span>`).join("")}
             </div>
-            <button class="swipe-arrow" onclick="moveSlide(1)">→</button>
           </div>
         `;
       } else if (type === "events") {
