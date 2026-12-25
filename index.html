@@ -525,12 +525,12 @@
       <span class="hotspot-label">Войти в маяк →</span>
     </div>
 
-     <div class="hotspot" style="top: 84%; left: 72%;" onclick="openModal('routes')">
+     <div class="hotspot" style="top: 89%; left: 71%;" onclick="openModal('routes')">
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Путешествия года →</span>
     </div>
 
-    <div class="hotspot" style="top: 23%; left: 74%;" onclick="openModal('moments')">
+    <div class="hotspot" style="top: 19%; left: 77%;" onclick="openModal('moments')">
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Мгновения года →</span>
     </div>
@@ -1043,9 +1043,9 @@
       };
     }
 
-    function updateHotspotPosition() {
+       function updateHotspotPosition() {
       if (!lhHotspot) return;
-      const pos = imgToScreen(0.345, 0.385);
+      const pos = imgToScreen(0.345, 0.42);
       lhHotspot.style.left = pos.x + "px";
       lhHotspot.style.top = pos.y + "px";
     }
@@ -1177,7 +1177,7 @@
         if (ss.life <= 0) shootingStars.splice(i, 1);
       }
 
-           // 3. Три созвездия в своих отдельных зонах неба (не пересекаются и не задевают маяк)
+            // 3. Три созвездия на своих прежних местах (не пересекаются с кнопкой в правом верхнем углу)
       const totalCycle = 30.0;
       const slotDuration = 10.0;
       const tMod = time % totalCycle;
@@ -1195,27 +1195,27 @@
           { x: W * 0.15, y: H * 0.22 }
         ], tMod / slotDuration);
       }
-      // 10..20 сек: Дева (его знак — вверху справа)
+      // 10..20 сек: Дева (справа вверху, левее кнопки)
       else if (tMod < slotDuration * 2) {
         drawSequentialConstellation([
-          { x: W * 0.48, y: H * 0.13 },
-          { x: W * 0.54, y: H * 0.15 },
-          { x: W * 0.59, y: H * 0.14 },
-          { x: W * 0.65, y: H * 0.16 },
-          { x: W * 0.62, y: H * 0.20 },
-          { x: W * 0.54, y: H * 0.19 },
-          { x: W * 0.54, y: H * 0.15 },
-          { x: W * 0.62, y: H * 0.20 },
-          { x: W * 0.70, y: H * 0.21 }
+          { x: W * 0.45, y: H * 0.15 },
+          { x: W * 0.50, y: H * 0.18 },
+          { x: W * 0.55, y: H * 0.16 },
+          { x: W * 0.61, y: H * 0.19 },
+          { x: W * 0.58, y: H * 0.24 },
+          { x: W * 0.50, y: H * 0.23 },
+          { x: W * 0.50, y: H * 0.18 },
+          { x: W * 0.58, y: H * 0.24 },
+          { x: W * 0.65, y: H * 0.26 }
         ], (tMod - slotDuration) / slotDuration);
       }
-      // 20..30 сек: Овен (ваш знак — ниже и правее над океаном)
+      // 20..30 сек: Овен (ниже под кнопкой над океаном)
       else {
         drawSequentialConstellation([
-          { x: W * 0.68, y: H * 0.29 },
-          { x: W * 0.74, y: H * 0.27 },
-          { x: W * 0.81, y: H * 0.28 },
-          { x: W * 0.87, y: H * 0.32 }
+          { x: W * 0.60, y: H * 0.30 },
+          { x: W * 0.66, y: H * 0.28 },
+          { x: W * 0.73, y: H * 0.29 },
+          { x: W * 0.79, y: H * 0.33 }
         ], (tMod - slotDuration * 2) / slotDuration);
       }
 
