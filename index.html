@@ -1603,6 +1603,7 @@
       cancelAnimationFrame(itemAnimId);
       clearInterval(timerInterval);
 
+      if (weddingAudio && !weddingAudio.paused) weddingAudio.pause();
       if (coffeeAudio && !coffeeAudio.paused) coffeeAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
