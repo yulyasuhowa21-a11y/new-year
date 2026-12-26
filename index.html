@@ -339,10 +339,11 @@
       pointer-events: auto;
       transform: scale(1);
     }
-       #item-realm.theme-wedding {
-   background: linear-gradient(180deg, rgba(10, 12, 24, 0.28) 0%, rgba(10, 12, 24, 0.14) 55%, rgba(10, 12, 24, 0.25) 100%),
-               url("bg_wedding_frame.jpgv=2") center center / cover no-repeat;
- }
+      #item-realm.theme-wedding {
+      background: linear-gradient(180deg, rgba(10, 12, 24, 0.28) 0%, rgba(10, 12, 24, 0.14) 55%, rgba(10, 12, 24, 0.25) 100%),
+                  url("bg_wedding_frame_v2.jpg") center center / contain no-repeat #1a100b;
+    }
+
      #item-realm.theme-wedding .item-stage-card {
       background: rgba(14, 14, 26, 0.28);
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
@@ -754,7 +755,7 @@
     </div>
   </div>
   <div id="interior-view">
-    <img id="room-bg-img" src="room_living.jpgv=2" class="bg-art" style="object-position: center center !important;" alt="Наша гостиная в маяке" />
+        <img id="room-bg-img" src="room_living_v2.jpg" class="bg-art" style="object-fit: contain !important; object-position: center center !important;" alt="Наша гостиная в маяке" />
     <canvas id="room-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
        <div style="position:relative; z-index:20; padding: 20px 18px 0; display:flex; justify-content:space-between; align-items:center;">
@@ -990,11 +991,11 @@
      let inLighthouse = false;
     let roomAnimId = null;
 
-    function roomImgToScreen(nx, ny) {
+       function roomImgToScreen(nx, ny) {
       const img = document.getElementById("room-bg-img");
       const natW = (img && img.naturalWidth) || 768;
       const natH = (img && img.naturalHeight) || 1344;
-      const scale = Math.max(W / natW, H / natH);
+      const scale = Math.min(W / natW, H / natH);
       const dispW = natW * scale;
       const dispH = natH * scale;
       const offsetX = (W - dispW) * 0.50;
@@ -1011,7 +1012,7 @@
         el.style.top = pos.y + "px";
       });
     }
-
+const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = updateRoomHotspots;
     function startRoomAnimation() {
       const rc = document.getElementById("room-fx-canvas");
       if (!rc) return;
@@ -1334,9 +1335,8 @@
         it += 0.016;
         ictx.clearRect(0, 0, iw, ih);
 
-        if (isWedding) {
+               if (isWedding) {
           bokeh.forEach((b) => {
-
             b.y -= b.vy;
             b.phase += 0.03;
             if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
@@ -1348,114 +1348,15 @@
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
 
-          polaroids.forEach((p) => {
-            p.y -= p.vy;
-            p.rot += p.rotSpeed;
-            p.phase += 0.025;
-            if (p.y < -70) { p.y = ih + 70; p.x = iw * (0.08 + Math.random() * 0.84); }
-            const alpha = 0.22 + 0.16 * Math.sin(p.phase);
-            drawPolaroidCard(p, alpha);
-          });
-
-          if (it >= nextFlash) {
-            flashes.push({
-              x: iw * (0.15 + Math.random() * 0.70),
-              y: ih * (0.12 + Math.random() * 0.72),
-              r: 22 + Math.random() * 26,
-              life: 1
-            });
-            nextFlash = it + 2.4 + Math.random() * 2.6;
-          }
-          for (let i = flashes.length - 1; i >= 0; i--) {
-            const fl = flashes[i];
-            fl.life -= 0.025;
-            if (fl.life <= 0) { flashes.splice(i, 1); continue; }
-            const fg = ictx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * (1.4 - fl.life * 0.4));
-            fg.addColorStop(0, `rgba(255, 248, 220, ${fl.life * 0.55})`);
-            fg.addColorStop(0.4, `rgba(247, 213, 126, ${fl.life * 0.22})`);
-            fg.addColorStop(1, "rgba(247, 213, 126, 0)");
-            ictx.fillStyle = fg;
-            ictx.beginPath(); ictx.arc(fl.x, fl.y, fl.r * 1.4, 0, Math.PI * 2); ictx.fill();
-          }
-
           hearts.forEach((h) => {
             h.y -= h.vy;
             h.phase += h.speed;
             h.x += Math.sin(it * 1.6 + h.phase) * 0.3;
             if (h.y < ih * 0.06) { h.y = ih * 0.92; h.x = iw * (0.10 + Math.random() * 0.80); }
-            const twinkle = 0.18 + 0.62 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
+            const twinkle = 0.22 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
             const col = h.pink ? "#ffb3c6" : "#ffd984";
-            drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 10);
+            drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 12);
           });
-                } else if (isCoffee) {
-          // 1. Глубокий бархатистый фон свежесваренного кофе
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.35, 10, iw * 0.5, ih * 0.55, ih * 0.85);
-          bg.addColorStop(0, "#4a2713");
-          bg.addColorStop(0.45, "#261208");
-          bg.addColorStop(1, "#0f0603");
-          ictx.fillStyle = bg;
-          ictx.fillRect(0, 0, iw, ih);
-
-          // 2. Медленно перетекающие золотисто-карамельные разводы пенки крема
-          ictx.save();
-          for (let w = 0; w < 6; w++) {
-            const ang = it * 0.35 + (w * Math.PI * 2) / 6;
-            const wx = iw * 0.5 + Math.cos(ang) * (iw * 0.22);
-            const wy = ih * 0.48 + Math.sin(ang * 0.8) * (ih * 0.22);
-            const wr = 110 + (w % 3) * 45;
-
-            const cremaGrad = ictx.createRadialGradient(wx, wy, 5, wx, wy, wr);
-            cremaGrad.addColorStop(0, "rgba(218, 156, 82, 0.14)");
-            cremaGrad.addColorStop(0.55, "rgba(165, 102, 46, 0.06)");
-            cremaGrad.addColorStop(1, "rgba(165, 102, 46, 0)");
-            ictx.fillStyle = cremaGrad;
-            ictx.beginPath();
-            ictx.arc(wx, wy, wr, 0, Math.PI * 2);
-            ictx.fill();
-          }
-          ictx.restore();
-
-          // 3. Нежные микро-пузырьки золотистой пенки (мягкие световые жемчужины)
-          coffeeBeans.forEach((cb) => {
-            cb.y -= cb.vy * 0.85;
-            cb.phase += 0.025;
-            cb.x += Math.sin(it * 0.9 + cb.phase) * 0.22;
-            if (cb.y < -15) {
-              cb.y = ih + 15;
-              cb.x = iw * (0.06 + Math.random() * 0.88);
-            }
-            const r = cb.ry * 0.55;
-            const glowA = 0.18 + 0.22 * Math.sin(cb.phase);
-            const bGrad = ictx.createRadialGradient(cb.x - r * 0.25, cb.y - r * 0.25, 0, cb.x, cb.y, r * 1.4);
-            bGrad.addColorStop(0, `rgba(255, 238, 195, ${glowA * 1.3})`);
-            bGrad.addColorStop(0.5, `rgba(232, 174, 96, ${glowA * 0.65})`);
-            bGrad.addColorStop(1, "rgba(232, 174, 96, 0)");
-            ictx.fillStyle = bGrad;
-            ictx.beginPath();
-            ictx.arc(cb.x, cb.y, r * 1.4, 0, Math.PI * 2);
-            ictx.fill();
-          });
-
-          // 4. Едва заметные тёплые завитки пара сверху
-          ictx.save();
-          ictx.lineCap = "round";
-          for (let s = 0; s < 5; s++) {
-            const sx = iw * (0.18 + s * 0.16);
-            const cycle = (it * 16 + s * 80) % (ih * 0.45);
-            const sy = ih * 0.45 - cycle;
-            const fade = Math.sin((cycle / (ih * 0.45)) * Math.PI);
-            ictx.strokeStyle = `rgba(255, 240, 215, ${0.08 * fade})`;
-            ictx.lineWidth = 2;
-            ictx.beginPath();
-            for (let step = 0; step <= 36; step += 4) {
-              const wy = sy - step;
-              const wx = sx + Math.sin(step * 0.14 + it * 2.0 + s) * 6;
-              if (step === 0) ictx.moveTo(wx, wy);
-              else ictx.lineTo(wx, wy);
-            }
-            ictx.stroke();
-          }
-          ictx.restore();
 
         } else {
           bokeh.forEach((b) => {
