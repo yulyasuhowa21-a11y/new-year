@@ -331,7 +331,7 @@
     }
         #item-realm.theme-wedding {
       background: linear-gradient(180deg, rgba(10, 12, 24, 0.28) 0%, rgba(10, 12, 24, 0.14) 55%, rgba(10, 12, 24, 0.25) 100%),
-                  url("bg_wedding_frame_v2.jpg") center center / cover no-repeat;
+                  url("bg_wedding_frame_v3.jpg") center center / cover no-repeat;
     }
 
      #item-realm.theme-wedding .item-stage-card {
@@ -745,34 +745,34 @@
     </div>
   </div>
   <div id="interior-view">
-     <img id="room-bg-img" src="room_living_v2.jpg" class="bg-art" style="object-position: center center !important;" alt="Наша гостиная в маяке" />
+      <img id="room-bg-img" src="room_living_v3.jpg" class="bg-art" style="object-position: center center !important;" alt="Наша гостиная в маяке" />
     <canvas id="room-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
     <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.67" data-ny="0.69" onclick="enterRoomItem('wedding', this)">
+    <div class="hotspot room-spot" data-nx="0.655" data-ny="0.680" onclick="enterRoomItem('wedding', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.44" data-ny="0.68" onclick="enterRoomItem('coffee', this)">
+    <div class="hotspot room-spot" data-nx="0.465" data-ny="0.675" onclick="enterRoomItem('coffee', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.41" data-ny="0.43" onclick="enterRoomItem('caps', this)">
+    <div class="hotspot room-spot" data-nx="0.425" data-ny="0.460" onclick="enterRoomItem('caps', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.15" data-ny="0.52" onclick="enterRoomItem('guitar', this)">
+    <div class="hotspot room-spot" data-nx="0.240" data-ny="0.510" onclick="enterRoomItem('guitar', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.88" data-ny="0.64" onclick="enterRoomItem('cinema', this)">
+    <div class="hotspot room-spot" data-nx="0.795" data-ny="0.605" onclick="enterRoomItem('cinema', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.13" data-ny="0.28" onclick="enterRoomItem('anchorFinale', this)">
+    <div class="hotspot room-spot" data-nx="0.180" data-ny="0.335" onclick="enterRoomItem('anchorFinale', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
@@ -1012,12 +1012,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       updateRoomHotspots();
 
       // Координаты огоньков гирлянд на картинке room_living.jpg
-      const garlandCoords = [
-        [0.10, 0.13], [0.22, 0.16], [0.35, 0.17], [0.51, 0.15], [0.68, 0.19], [0.83, 0.21], [0.94, 0.22],
-        [0.18, 0.26], [0.29, 0.31], [0.43, 0.34], [0.58, 0.33], [0.76, 0.32], [0.91, 0.34],
-        [0.68, 0.44], [0.72, 0.52], [0.85, 0.56], [0.96, 0.52],
-        [0.11, 0.41], [0.21, 0.43]
-      ];
+        const garlandCoords = [
+    [0.12, 0.25], [0.24, 0.27], [0.38, 0.28], [0.53, 0.27], [0.70, 0.29], [0.85, 0.30], [0.95, 0.31],
+    [0.19, 0.35], [0.31, 0.38], [0.44, 0.40], [0.59, 0.39], [0.76, 0.38], [0.91, 0.40],
+    [0.68, 0.47], [0.72, 0.53], [0.85, 0.55], [0.95, 0.52],
+    [0.12, 0.44], [0.22, 0.46]
+  ];
       const garlandLights = garlandCoords.map(([nx, ny], i) => ({
         nx, ny, phase: i * 0.7, speed: 0.04 + (i % 4) * 0.015
       }));
@@ -1033,7 +1033,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         rctx.clearRect(0, 0, W, H);
 
         // 1. Тёплое живое свечение и отблеск огня в печке-камине
-        const stove = roomImgToScreen(0.13, 0.78);
+        const stove = roomImgToScreen(0.115, 0.715);
         const firePulse = 0.85 + Math.sin(rt * 9.5) * 0.12 + Math.cos(rt * 15.2) * 0.08;
         const fireGlow = rctx.createRadialGradient(stove.x, stove.y, 4, stove.x, stove.y, 115 * firePulse);
         fireGlow.addColorStop(0, "rgba(255, 200, 95, 0.42)");
@@ -1083,7 +1083,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
 
         // 3. Лёгкий пар над двумя кружками кофе
         if (Math.random() < 0.12) {
-          const mug = Math.random() > 0.5 ? roomImgToScreen(0.50, 0.72) : roomImgToScreen(0.57, 0.71);
+          const mug = Math.random() > 0.5 ? roomImgToScreen(0.51, 0.68) : roomImgToScreen(0.57, 0.67);
           steamParticles.push({ x: mug.x, y: mug.y, r: 2, alpha: 0.35, phase: Math.random() * 6 });
         }
         for (let i = steamParticles.length - 1; i >= 0; i--) {
@@ -1100,7 +1100,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         }
 
         // 4. Мягкий отблеск телевизора справа
-        const tv = roomImgToScreen(0.84, 0.65);
+        const tv = roomImgToScreen(0.79, 0.605);
         const tvPulse = 0.7 + Math.sin(rt * 3.1) * 0.25;
         const tvGlow = rctx.createRadialGradient(tv.x, tv.y, 5, tv.x, tv.y, 65);
         tvGlow.addColorStop(0, `rgba(165, 225, 255, ${0.18 * tvPulse})`);
@@ -1111,7 +1111,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         rctx.fill();
         // 5. Нежные тёплые сердечки над вами на диване
         if (Math.random() < 0.032) {
-          const couple = roomImgToScreen(0.43, 0.56);
+          const couple = roomImgToScreen(0.41, 0.56);
           loveHearts.push({
             x: couple.x + (Math.random() - 0.5) * 44,
             y: couple.y,
@@ -1948,7 +1948,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
     let nextMeteorTime = 5;
 
     const bgImg = new Image();
-    bgImg.src = "bg_cartoon.jpg";
+    bgImg.src = "bg_cartoon_v2.jpg";
     let imgReady = false;
 
     const vsSource = `
@@ -1979,7 +1979,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
           uv.y = (uv.y - 0.5) * scale + 0.5;
         } else {
           float scale = screenAspect / imgAspect;
-          uv.x = (uv.x - 0.36) * scale + 0.36;
+          uv.x = (uv.x - 0.50) * scale + 0.50;
         }
 
         // Мягкое колыхание самой воды и пены на картинке (справа и внизу у скал)
@@ -2048,7 +2048,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       const scale = Math.max(W / natW, H / natH);
       const dispW = natW * scale;
       const dispH = natH * scale;
-      const offsetX = (W - dispW) * 0.36;
+      const offsetX = (W - dispW) * 0.50;
       const offsetY = (H - dispH) * 0.50;
       return {
         x: offsetX + nx * dispW,
@@ -2058,7 +2058,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
 
        function updateHotspotPosition() {
       if (!lhHotspot) return;
-      const pos = imgToScreen(0.345, 0.42);
+      const pos = imgToScreen(0.365, 0.455);
       lhHotspot.style.left = pos.x + "px";
       lhHotspot.style.top = pos.y + "px";
     }
@@ -2233,7 +2233,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       }
 
       // 4. Вращающийся луч ровно из фонаря маяка
-      const lantern = imgToScreen(0.344, 0.276);
+      const lantern = imgToScreen(0.366, 0.348);
       const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
@@ -2253,7 +2253,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       ctx.restore();
 
       // 5. Живой дымок из трубы домика
-      const chimney = imgToScreen(0.474, 0.412);
+      const chimney = imgToScreen(0.512, 0.448);
       if (Math.random() < 0.08) {
         smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
       }
