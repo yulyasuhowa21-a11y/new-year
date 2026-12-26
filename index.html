@@ -1392,20 +1392,44 @@
             const col = h.pink ? "#ffb3c6" : "#ffd984";
             drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 10);
           });
-                } else if (isCoffee) {
-          // 1. Фон внутри тёплой керамической кружки (пока кофе поднимается)
-          const cupBg = ictx.createLinearGradient(0, 0, 0, ih);
-          cupBg.addColorStop(0, "#f5ead6");
-          cupBg.addColorStop(1, "#d9c2a3");
-          ictx.fillStyle = cupBg;
+              } else if (isCoffee) {
+          // 1. Светлый фон утреннего окна позади прозрачной стеклянной кружки
+          const roomLight = ictx.createLinearGradient(0, 0, 0, ih);
+          roomLight.addColorStop(0, "#f5ead6");
+          roomLight.addColorStop(0.6, "#e3cfa9");
+          roomLight.addColorStop(1, "#c7ab82");
+          ictx.fillStyle = roomLight;
           ictx.fillRect(0, 0, iw, ih);
 
-          // Ещё более неспешное и плавное заполнение кружки (~9 секунд)
+          // Геометрия прозрачной стеклянной кружки на весь экран
+          const wall = 14;
+          const bottomGlass = 26;
+          const cupLeft = wall;
+          const cupRight = iw - wall;
+          const cupBottom = ih - bottomGlass;
+          const cupInnerW = cupRight - cupLeft;
+
+          // Стеклянная ручка кружки справа
+          ictx.save();
+          ictx.strokeStyle = "rgba(255, 250, 240, 0.55)";
+          ictx.lineWidth = 14;
+          ictx.lineCap = "round";
+          ictx.beginPath();
+          ictx.arc(iw - 2, ih * 0.48, 42, -Math.PI * 0.45, Math.PI * 0.45);
+          ictx.stroke();
+          ictx.strokeStyle = "rgba(180, 145, 105, 0.35)";
+          ictx.lineWidth = 2;
+          ictx.beginPath();
+          ictx.arc(iw - 2, ih * 0.48, 49, -Math.PI * 0.45, Math.PI * 0.45);
+          ictx.stroke();
+          ictx.restore();
+
+          // Неспешное заполнение кружки (~9 секунд)
           const fillProgress = Math.min(1, it / 9.0);
           const easeFill = 1 - Math.pow(1 - fillProgress, 1.25);
-          const surfaceY = ih * (1.05 - easeFill * 1.15);
+          const surfaceY = cupBottom - easeFill * (cupBottom + 30);
 
-          // 2. Тёмно-янтарная струя свежесваренного кофе сверху
+          // 2. Тёмно-янтарная струя свежесваренного кофе сверху в центр кружки
           if (fillProgress < 0.98) {
             const streamX = iw * 0.5 + Math.sin(it * 3.8) * 3.5;
             const streamW = 13 * (1 - fillProgress * 0.45);
@@ -1414,11 +1438,29 @@
             streamGrad.addColorStop(0.5, "#7c4221");
             streamGrad.addColorStop(1, "#2a1207");
             ictx.fillStyle = streamGrad;
-            ictx.fillRect(streamX - streamW * 0.5, 0, streamW, Math.max(0, surfaceY + 12));
+            ictx.fillRect(streamX - streamW * 0.5, 0, streamW, Math.max(0, Math.min(cupBottom, surfaceY + 10)));
+
+            // Брызги капелек кофе в точке падения струи
+            for (let sp = 0; sp < 5; sp++) {
+              const spPhase = (it * 5.5 + sp * 1.3) % 1;
+              const dir = (sp % 2 === 0 ? 1 : -1) * (10 + sp * 7);
+              const spX = streamX + dir * spPhase;
+              const spY = Math.min(cupBottom - 4, surfaceY) - Math.sin(spPhase * Math.PI) * (18 + sp * 4);
+              ictx.fillStyle = `rgba(92, 44, 18, ${(1 - spPhase) * 0.75})`;
+              ictx.beginPath();
+              ictx.arc(spX, spY, 2.4 * (1 - spPhase * 0.5), 0, Math.PI * 2);
+              ictx.fill();
+            }
           }
 
-          // 3. Толща насыщенного кофе (от поверхности до низа экрана)
-          const coffeeGrad = ictx.createLinearGradient(0, Math.max(0, surfaceY), 0, ih);
+          // Обрезаем содержимое внутри стенок и скруглённого дна кружки
+          ictx.save();
+          ictx.beginPath();
+          ictx.roundRect(cupLeft, -20, cupInnerW, cupBottom + 20, [0, 0, 28, 28]);
+          ictx.clip();
+
+          // 3. Толща насыщенного кофе внутри кружки
+          const coffeeGrad = ictx.createLinearGradient(0, Math.max(0, surfaceY), 0, cupBottom);
           coffeeGrad.addColorStop(0, "#6b381a");
           coffeeGrad.addColorStop(0.30, "#3e1d0d");
           coffeeGrad.addColorStop(0.75, "#210e06");
@@ -1426,38 +1468,36 @@
           ictx.fillStyle = coffeeGrad;
 
           ictx.beginPath();
-          ictx.moveTo(0, ih);
-          ictx.lineTo(0, surfaceY);
-          for (let x = 0; x <= iw; x += 16) {
-            const ripple = Math.sin(x * 0.03 + it * 3.8) * (fillProgress < 0.95 ? 5 : 2)
+          ictx.moveTo(cupLeft, cupBottom);
+          ictx.lineTo(cupLeft, surfaceY);
+          for (let x = cupLeft; x <= cupRight; x += 14) {
+            const ripple = Math.sin(x * 0.032 + it * 4.2) * (fillProgress < 0.95 ? 5.5 : 2)
                          + Math.cos(x * 0.06 - it * 2.8) * 1.6;
             ictx.lineTo(x, surfaceY + ripple);
           }
-          ictx.lineTo(iw, ih);
+          ictx.lineTo(cupRight, cupBottom);
           ictx.closePath();
           ictx.fill();
 
           // 4. Бархатистая золотистая пенка крема (crema) на поверхности
           if (surfaceY > -20) {
-            ictx.save();
-            ictx.strokeStyle = "rgba(235, 182, 108, 0.85)";
+            ictx.strokeStyle = "rgba(235, 182, 108, 0.88)";
             ictx.lineWidth = 10;
             ictx.lineCap = "round";
             ictx.beginPath();
-            for (let x = 0; x <= iw; x += 16) {
-              const ripple = Math.sin(x * 0.03 + it * 3.8) * 3.5;
-              if (x === 0) ictx.moveTo(x, surfaceY + ripple + 3);
+            for (let x = cupLeft; x <= cupRight; x += 14) {
+              const ripple = Math.sin(x * 0.032 + it * 4.2) * 4;
+              if (x === cupLeft) ictx.moveTo(x, surfaceY + ripple + 3);
               else ictx.lineTo(x, surfaceY + ripple + 3);
             }
             ictx.stroke();
-            ictx.restore();
           }
 
           // 5. Мягкие карамельные переливы внутри кофе
           bokeh.forEach((b) => {
             b.y -= b.vy * 1.1;
             b.phase += 0.025;
-            if (b.y < surfaceY + 10) { b.y = ih + 20; b.x = Math.random() * iw; }
+            if (b.y < surfaceY + 10) { b.y = cupBottom; b.x = cupLeft + Math.random() * cupInnerW; }
             if (b.y > surfaceY) {
               const a = 0.08 + 0.14 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
               const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.4);
@@ -1468,29 +1508,63 @@
             }
           });
 
-          // 6. Пузырьки кофейной пенки внутри напитка
+          // 6. Пузырьки кофейной пенки внутри кружки
           coffeeBeans.forEach((cb) => {
             cb.y -= cb.vy * 1.3;
             cb.phase += 0.04;
             cb.x += Math.sin(cb.phase) * 0.35;
             if (cb.y < surfaceY + 6) {
-              cb.y = ih + 10;
-              cb.x = iw * (0.06 + Math.random() * 0.88);
+              cb.y = cupBottom - 4;
+              cb.x = cupLeft + 10 + Math.random() * (cupInnerW - 20);
             }
             if (cb.y > surfaceY + 4) {
               const r = cb.ry * 0.75;
-              ictx.strokeStyle = "rgba(247, 213, 126, 0.42)";
+              ictx.strokeStyle = "rgba(247, 213, 126, 0.45)";
               ictx.lineWidth = 1;
               ictx.beginPath();
               ictx.arc(cb.x, cb.y, r, 0, Math.PI * 2);
               ictx.stroke();
 
-              ictx.fillStyle = "rgba(255, 236, 185, 0.45)";
+              ictx.fillStyle = "rgba(255, 236, 185, 0.5)";
               ictx.beginPath();
               ictx.arc(cb.x - r * 0.3, cb.y - r * 0.3, r * 0.28, 0, Math.PI * 2);
               ictx.fill();
             }
           });
+          ictx.restore();
+
+          // 7. Прозрачные стеклянные стенки, толстое дно и вертикальные блики кружки
+          ictx.save();
+          // Стеклянный корпус кружки по периметру
+          ictx.strokeStyle = "rgba(255, 252, 245, 0.52)";
+          ictx.lineWidth = wall;
+          ictx.beginPath();
+          ictx.roundRect(wall * 0.5, -10, iw - wall, ih - bottomGlass * 0.4, [0, 0, 34, 34]);
+          ictx.stroke();
+
+          // Толстое стеклянное донышко кружки снизу
+          const baseGlassGrad = ictx.createLinearGradient(0, cupBottom, 0, ih);
+          baseGlassGrad.addColorStop(0, "rgba(255, 252, 245, 0.48)");
+          baseGlassGrad.addColorStop(0.5, "rgba(220, 235, 245, 0.35)");
+          baseGlassGrad.addColorStop(1, "rgba(255, 252, 245, 0.6)");
+          ictx.fillStyle = baseGlassGrad;
+          ictx.beginPath();
+          ictx.roundRect(wall * 0.5, cupBottom, iw - wall, bottomGlass - 4, [0, 0, 28, 28]);
+          ictx.fill();
+
+          // Длинные вертикальные световые блики на стекле слева и справа
+          const leftShine = ictx.createLinearGradient(cupLeft + 6, 0, cupLeft + 24, 0);
+          leftShine.addColorStop(0, "rgba(255, 255, 255, 0.28)");
+          leftShine.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ictx.fillStyle = leftShine;
+          ictx.fillRect(cupLeft + 6, 20, 18, cupBottom - 40);
+
+          const rightShine = ictx.createLinearGradient(cupRight - 18, 0, cupRight - 4, 0);
+          rightShine.addColorStop(0, "rgba(255, 255, 255, 0)");
+          rightShine.addColorStop(1, "rgba(255, 255, 255, 0.22)");
+          ictx.fillStyle = rightShine;
+          ictx.fillRect(cupRight - 18, 20, 14, cupBottom - 40);
+          ictx.restore();
 
         } else {
           bokeh.forEach((b) => {
