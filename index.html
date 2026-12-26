@@ -1329,12 +1329,14 @@
         ictx.restore();
       }
 
-      function loop() {
+           function loop() {
         if (!inItemRealm) return;
         it += 0.016;
         ictx.clearRect(0, 0, iw, ih);
 
+        if (isWedding) {
           bokeh.forEach((b) => {
+
             b.y -= b.vy;
             b.phase += 0.03;
             if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
