@@ -329,9 +329,18 @@
       pointer-events: auto;
       transform: scale(1);
     }
-        #item-realm.theme-wedding {
-      background: linear-gradient(180deg, rgba(10, 12, 24, 0.28) 0%, rgba(10, 12, 24, 0.14) 55%, rgba(10, 12, 24, 0.25) 100%),
+       #item-realm.theme-wedding {
+      background: #140c0a;
+    }
+    #item-realm.theme-wedding::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      background: linear-gradient(180deg, rgba(10, 12, 24, 0.36) 0%, rgba(10, 12, 24, 0.24) 55%, rgba(10, 12, 24, 0.36) 100%),
                   url("bg_wedding_frame_v3.jpg") center center / cover no-repeat;
+      filter: blur(4px);
+      z-index: 0;
+      pointer-events: none;
     }
 
      #item-realm.theme-wedding .item-stage-card {
