@@ -9,7 +9,7 @@
       --bg-deep: #030b1c;
       --gold: #f7d57e;
       --cyan: #72e8f5;
-      --glass-room: rgba(10, 24, 48, 0.88);
+      --glass-room: rgba(10, 24а, 48, 0.88);
       --border: rgba(145, 205, 255, 0.25);
       --border-gold: rgba(247, 213, 126, 0.55);
       --text: #f4f8ff;
@@ -1174,7 +1174,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       ctx.restore();
     }
 
-      function startItemBackdropFX(itemType) {
+         function startItemBackdropFX(itemType) {
       const isWedding = itemType === "wedding";
       const isCoffee = itemType === "coffee";
       const c = document.getElementById("item-fx-canvas");
@@ -1192,12 +1192,35 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         warm: Math.random() > 0.25
       }));
 
-           function loop() {
+      const hearts = Array.from({ length: 20 }, () => ({
+        x: iw * (0.10 + Math.random() * 0.80),
+        y: ih * (0.10 + Math.random() * 0.80),
+        size: 4.5 + Math.random() * 6,
+        vy: 0.22 + Math.random() * 0.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.035,
+        pink: Math.random() > 0.45
+      }));
+
+      const coffeeBeans = Array.from({ length: 22 }, () => ({
+        x: iw * (0.06 + Math.random() * 0.88),
+        y: ih * (0.06 + Math.random() * 0.88),
+        rx: 6 + Math.random() * 4.5,
+        ry: 4 + Math.random() * 3,
+        vy: 0.20 + Math.random() * 0.26,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.015,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      let it = 0;
+
+      function loop() {
         if (!inItemRealm) return;
         it += 0.016;
         ictx.clearRect(0, 0, iw, ih);
 
-               if (isWedding) {
+        if (isWedding) {
           bokeh.forEach((b) => {
             b.y -= b.vy;
             b.phase += 0.03;
@@ -1216,24 +1239,20 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             h.x += Math.sin(it * 1.6 + h.phase) * 0.3;
             if (h.y < ih * 0.06) { h.y = ih * 0.92; h.x = iw * (0.10 + Math.random() * 0.80); }
             const twinkle = 0.22 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
-               const twinkle = 0.22 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
             const col = h.pink ? "#ffb3c6" : "#ffd984";
             drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 12);
           });
         } else if (isCoffee) {
-          // 1. Тёплый фон внутри кружки (пока кофе поднимается)
           const cupBg = ictx.createLinearGradient(0, 0, 0, ih);
           cupBg.addColorStop(0, "#f5ead6");
           cupBg.addColorStop(1, "#d9c2a3");
           ictx.fillStyle = cupBg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // Медленное заполнение до самого верха экрана (~9 секунд)
           const fillProgress = Math.min(1, it / 9.0);
           const easeFill = 1 - Math.pow(1 - fillProgress, 1.25);
           const surfaceY = ih * (1.05 - easeFill * 1.15);
 
-          // 2. Тёмно-янтарная струя свежесваренного кофе сверху
           if (fillProgress < 0.98) {
             const streamX = iw * 0.5 + Math.sin(it * 3.8) * 3.5;
             const streamW = 13 * (1 - fillProgress * 0.45);
@@ -1245,7 +1264,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillRect(streamX - streamW * 0.5, 0, streamW, Math.max(0, surfaceY + 12));
           }
 
-          // 3. Толща насыщенного кофе
           const coffeeGrad = ictx.createLinearGradient(0, Math.max(0, surfaceY), 0, ih);
           coffeeGrad.addColorStop(0, "#6b381a");
           coffeeGrad.addColorStop(0.30, "#3e1d0d");
@@ -1265,7 +1283,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           ictx.closePath();
           ictx.fill();
 
-          // 4. Золотистая пенка крема (crema) на поверхности
           if (surfaceY > -20) {
             ictx.save();
             ictx.strokeStyle = "rgba(235, 182, 108, 0.85)";
@@ -1281,7 +1298,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.restore();
           }
 
-          // 5. Карамельные переливы внутри кофе
           bokeh.forEach((b) => {
             b.y -= b.vy * 1.1;
             b.phase += 0.025;
@@ -1296,7 +1312,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             }
           });
 
-          // 6. Пузырьки кофейной пенки внутри напитка
           coffeeBeans.forEach((cb) => {
             cb.y -= cb.vy * 1.3;
             cb.phase += 0.04;
@@ -1319,7 +1334,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
               ictx.fill();
             }
           });
-                 
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
