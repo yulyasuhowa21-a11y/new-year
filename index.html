@@ -331,9 +331,9 @@
       pointer-events: auto;
       transform: scale(1);
     }
-      #item-realm.theme-wedding {
+        #item-realm.theme-wedding {
       background: linear-gradient(180deg, rgba(10, 12, 24, 0.28) 0%, rgba(10, 12, 24, 0.14) 55%, rgba(10, 12, 24, 0.25) 100%),
-                  url("bg_wedding_frame_v2.jpg") center center / contain no-repeat #1a100b;
+                  url("bg_wedding_frame_v2.jpg") center center / 100% 100% no-repeat;
     }
 
      #item-realm.theme-wedding .item-stage-card {
@@ -747,7 +747,7 @@
     </div>
   </div>
   <div id="interior-view">
-        <img id="room-bg-img" src="room_living_v2.jpg" class="bg-art" style="object-fit: contain !important; object-position: center center !important;" alt="Наша гостиная в маяке" />
+    <img id="room-bg-img" src="room_living_v2.jpg" class="bg-art" style="object-fit: fill !important;" alt="Наша гостиная в маяке" />
     <canvas id="room-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
        <div style="position:relative; z-index:20; padding: 20px 18px 0; display:flex; justify-content:space-between; align-items:center;">
@@ -983,16 +983,8 @@
      let inLighthouse = false;
     let roomAnimId = null;
 
-       function roomImgToScreen(nx, ny) {
-      const img = document.getElementById("room-bg-img");
-      const natW = (img && img.naturalWidth) || 768;
-      const natH = (img && img.naturalHeight) || 1344;
-      const scale = Math.min(W / natW, H / natH);
-      const dispW = natW * scale;
-      const dispH = natH * scale;
-      const offsetX = (W - dispW) * 0.50;
-      const offsetY = (H - dispH) * 0.50;
-      return { x: offsetX + nx * dispW, y: offsetY + ny * dispH };
+         function roomImgToScreen(nx, ny) {
+      return { x: nx * W, y: ny * H };
     }
 
     function updateRoomHotspots() {
