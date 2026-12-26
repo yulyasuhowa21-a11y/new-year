@@ -223,14 +223,6 @@
       animation: blink 2s infinite;
     }
 
-    .scene-header {
-      position: absolute;
-      top: 62px; left: 20px; right: 20px;
-      z-index: 10;
-      text-align: center;
-      pointer-events: none;
-    }
-
       .scene-header {
       position: absolute;
       top: 28px; left: 20px; right: 20px;
@@ -1200,136 +1192,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         warm: Math.random() > 0.25
       }));
 
-      const polaroids = Array.from({ length: 13 }, (_, i) => ({
-        x: iw * (0.08 + Math.random() * 0.84),
-        y: ih * (0.06 + Math.random() * 0.88),
-        w: 44 + (i % 3) * 10,
-        h: 54 + (i % 3) * 12,
-        vy: 0.16 + Math.random() * 0.2,
-        rot: (Math.random() - 0.5) * 0.5,
-        rotSpeed: (Math.random() - 0.5) * 0.0035,
-        phase: Math.random() * Math.PI * 2,
-        scene: i % 4
-      }));
-
-      let flashes = [];
-      let nextFlash = 1.2;
-
-      const hearts = Array.from({ length: 18 }, () => ({
-        x: iw * (0.10 + Math.random() * 0.80),
-        y: ih * (0.10 + Math.random() * 0.80),
-        size: 4.5 + Math.random() * 6,
-        vy: 0.22 + Math.random() * 0.3,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.03 + Math.random() * 0.035,
-        pink: Math.random() > 0.45
-      }));
-
-      const coffeeBeans = Array.from({ length: 22 }, () => ({
-        x: iw * (0.06 + Math.random() * 0.88),
-        y: ih * (0.06 + Math.random() * 0.88),
-        rx: 6 + Math.random() * 4.5,
-        ry: 4 + Math.random() * 3,
-        vy: 0.20 + Math.random() * 0.26,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.015,
-        phase: Math.random() * Math.PI * 2
-      }));
-
-      let it = 0;
-
-      function drawPolaroidCard(p, alpha) {
-        const pw = p.w;
-        const ph = p.h;
-        const pad = pw * 0.1;
-        const imgW = pw - pad * 2;
-        const imgH = ph * 0.68;
-
-        ictx.save();
-        ictx.translate(p.x, p.y);
-        ictx.rotate(p.rot);
-        ictx.globalAlpha = alpha;
-
-        ictx.shadowColor = "rgba(0, 0, 0, 0.55)";
-        ictx.shadowBlur = 10;
-        ictx.shadowOffsetY = 4;
-
-        ictx.fillStyle = "#fdf6e8";
-        ictx.beginPath();
-        ictx.roundRect(-pw * 0.5, -ph * 0.5, pw, ph, 4);
-        ictx.fill();
-
-        ictx.shadowBlur = 0;
-        ictx.shadowOffsetY = 0;
-
-        const ix = -pw * 0.5 + pad;
-        const iy = -ph * 0.5 + pad;
-
-        const skyGrad = ictx.createLinearGradient(ix, iy, ix, iy + imgH);
-        if (p.scene === 0) {
-          skyGrad.addColorStop(0, "#5c2a42");
-          skyGrad.addColorStop(0.55, "#d97a54");
-          skyGrad.addColorStop(0.56, "#1f4e78");
-          skyGrad.addColorStop(1, "#0e2942");
-          ictx.fillStyle = skyGrad;
-          ictx.fillRect(ix, iy, imgW, imgH);
-          ictx.fillStyle = "#ffe599";
-          ictx.beginPath();
-          ictx.arc(ix + imgW * 0.5, iy + imgH * 0.55, imgW * 0.16, Math.PI, 0);
-          ictx.fill();
-        } else if (p.scene === 1) {
-          skyGrad.addColorStop(0, "#13294b");
-          skyGrad.addColorStop(1, "#2c537a");
-          ictx.fillStyle = skyGrad;
-          ictx.fillRect(ix, iy, imgW, imgH);
-          ictx.fillStyle = "#fff0b8";
-          ictx.beginPath();
-          ictx.arc(ix + imgW * 0.72, iy + imgH * 0.26, imgW * 0.11, 0, Math.PI * 2);
-          ictx.fill();
-          ictx.fillStyle = "#0b172a";
-          ictx.beginPath();
-          ictx.moveTo(ix, iy + imgH);
-          ictx.lineTo(ix + imgW * 0.35, iy + imgH * 0.42);
-          ictx.lineTo(ix + imgW * 0.65, iy + imgH * 0.72);
-          ictx.lineTo(ix + imgW * 0.85, iy + imgH * 0.48);
-          ictx.lineTo(ix + imgW, iy + imgH);
-          ictx.closePath();
-          ictx.fill();
-        } else if (p.scene === 2) {
-          skyGrad.addColorStop(0, "#6e2c3e");
-          skyGrad.addColorStop(1, "#b85d6f");
-          ictx.fillStyle = skyGrad;
-          ictx.fillRect(ix, iy, imgW, imgH);
-          ictx.fillStyle = "#ffe29a";
-          ictx.beginPath();
-          ictx.arc(ix + imgW * 0.42, iy + imgH * 0.52, imgW * 0.12, 0, Math.PI * 2);
-          ictx.arc(ix + imgW * 0.58, iy + imgH * 0.52, imgW * 0.12, 0, Math.PI * 2);
-          ictx.fill();
-        } else {
-          skyGrad.addColorStop(0, "#1c1836");
-          skyGrad.addColorStop(1, "#4a2c40");
-          ictx.fillStyle = skyGrad;
-          ictx.fillRect(ix, iy, imgW, imgH);
-          ictx.fillStyle = "#ffd470";
-          [[0.3, 0.35], [0.65, 0.3], [0.5, 0.6], [0.28, 0.7], [0.72, 0.68]].forEach(([sx, sy]) => {
-            ictx.beginPath();
-            ictx.arc(ix + imgW * sx, iy + imgH * sy, 1.8, 0, Math.PI * 2);
-            ictx.fill();
-          });
-        }
-
-        ictx.strokeStyle = "rgba(80, 50, 30, 0.28)";
-        ictx.lineWidth = 0.8;
-        ictx.strokeRect(ix, iy, imgW, imgH);
-
-        ictx.fillStyle = "#c95b6b";
-        ictx.beginPath();
-        ictx.arc(0, ph * 0.37, 2.2, 0, Math.PI * 2);
-        ictx.fill();
-
-        ictx.restore();
-      }
-
            function loop() {
         if (!inItemRealm) return;
         it += 0.016;
@@ -1354,10 +1216,110 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             h.x += Math.sin(it * 1.6 + h.phase) * 0.3;
             if (h.y < ih * 0.06) { h.y = ih * 0.92; h.x = iw * (0.10 + Math.random() * 0.80); }
             const twinkle = 0.22 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
+               const twinkle = 0.22 + 0.68 * Math.pow(0.5 + 0.5 * Math.sin(h.phase * 2), 2);
             const col = h.pink ? "#ffb3c6" : "#ffd984";
             drawHeartShape(ictx, h.x, h.y, h.size, twinkle, col, 12);
           });
+        } else if (isCoffee) {
+          // 1. Тёплый фон внутри кружки (пока кофе поднимается)
+          const cupBg = ictx.createLinearGradient(0, 0, 0, ih);
+          cupBg.addColorStop(0, "#f5ead6");
+          cupBg.addColorStop(1, "#d9c2a3");
+          ictx.fillStyle = cupBg;
+          ictx.fillRect(0, 0, iw, ih);
 
+          // Медленное заполнение до самого верха экрана (~9 секунд)
+          const fillProgress = Math.min(1, it / 9.0);
+          const easeFill = 1 - Math.pow(1 - fillProgress, 1.25);
+          const surfaceY = ih * (1.05 - easeFill * 1.15);
+
+          // 2. Тёмно-янтарная струя свежесваренного кофе сверху
+          if (fillProgress < 0.98) {
+            const streamX = iw * 0.5 + Math.sin(it * 3.8) * 3.5;
+            const streamW = 13 * (1 - fillProgress * 0.45);
+            const streamGrad = ictx.createLinearGradient(streamX - streamW, 0, streamX + streamW, 0);
+            streamGrad.addColorStop(0, "#3b1d0e");
+            streamGrad.addColorStop(0.5, "#7c4221");
+            streamGrad.addColorStop(1, "#2a1207");
+            ictx.fillStyle = streamGrad;
+            ictx.fillRect(streamX - streamW * 0.5, 0, streamW, Math.max(0, surfaceY + 12));
+          }
+
+          // 3. Толща насыщенного кофе
+          const coffeeGrad = ictx.createLinearGradient(0, Math.max(0, surfaceY), 0, ih);
+          coffeeGrad.addColorStop(0, "#6b381a");
+          coffeeGrad.addColorStop(0.30, "#3e1d0d");
+          coffeeGrad.addColorStop(0.75, "#210e06");
+          coffeeGrad.addColorStop(1, "#120703");
+          ictx.fillStyle = coffeeGrad;
+
+          ictx.beginPath();
+          ictx.moveTo(0, ih);
+          ictx.lineTo(0, surfaceY);
+          for (let x = 0; x <= iw; x += 16) {
+            const ripple = Math.sin(x * 0.03 + it * 3.8) * (fillProgress < 0.95 ? 5 : 2)
+                         + Math.cos(x * 0.06 - it * 2.8) * 1.6;
+            ictx.lineTo(x, surfaceY + ripple);
+          }
+          ictx.lineTo(iw, ih);
+          ictx.closePath();
+          ictx.fill();
+
+          // 4. Золотистая пенка крема (crema) на поверхности
+          if (surfaceY > -20) {
+            ictx.save();
+            ictx.strokeStyle = "rgba(235, 182, 108, 0.85)";
+            ictx.lineWidth = 10;
+            ictx.lineCap = "round";
+            ictx.beginPath();
+            for (let x = 0; x <= iw; x += 16) {
+              const ripple = Math.sin(x * 0.03 + it * 3.8) * 3.5;
+              if (x === 0) ictx.moveTo(x, surfaceY + ripple + 3);
+              else ictx.lineTo(x, surfaceY + ripple + 3);
+            }
+            ictx.stroke();
+            ictx.restore();
+          }
+
+          // 5. Карамельные переливы внутри кофе
+          bokeh.forEach((b) => {
+            b.y -= b.vy * 1.1;
+            b.phase += 0.025;
+            if (b.y < surfaceY + 10) { b.y = ih + 20; b.x = Math.random() * iw; }
+            if (b.y > surfaceY) {
+              const a = 0.08 + 0.14 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+              const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.4);
+              g.addColorStop(0, `rgba(218, 152, 78, ${a})`);
+              g.addColorStop(1, "rgba(218, 152, 78, 0)");
+              ictx.fillStyle = g;
+              ictx.beginPath(); ictx.arc(b.x, b.y, b.r * 1.4, 0, Math.PI * 2); ictx.fill();
+            }
+          });
+
+          // 6. Пузырьки кофейной пенки внутри напитка
+          coffeeBeans.forEach((cb) => {
+            cb.y -= cb.vy * 1.3;
+            cb.phase += 0.04;
+            cb.x += Math.sin(cb.phase) * 0.35;
+            if (cb.y < surfaceY + 6) {
+              cb.y = ih + 10;
+              cb.x = iw * (0.06 + Math.random() * 0.88);
+            }
+            if (cb.y > surfaceY + 4) {
+              const r = cb.ry * 0.75;
+              ictx.strokeStyle = "rgba(247, 213, 126, 0.42)";
+              ictx.lineWidth = 1;
+              ictx.beginPath();
+              ictx.arc(cb.x, cb.y, r, 0, Math.PI * 2);
+              ictx.stroke();
+
+              ictx.fillStyle = "rgba(255, 236, 185, 0.45)";
+              ictx.beginPath();
+              ictx.arc(cb.x - r * 0.3, cb.y - r * 0.3, r * 0.28, 0, Math.PI * 2);
+              ictx.fill();
+            }
+          });
+                 
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -1842,57 +1804,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       clearInterval(timerInterval);
       timerInterval = setInterval(tick, 1000);
     }
-
-    function openModal(type) {
-      unlockAudio();
-      const body = document.getElementById("modal-body");
-      let html = "";
-      if (type === "stats") {
-        html = `<span class="modal-tag">Навигация 2026</span><h3 class="modal-title">Год в цифрах</h3>${WORLD_DATA.stats.map((s) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${s.num}</strong> — ${s.label}</div>`).join("")}`;
-      } else if (type === "lego" || type === "wedding") {
-        html = `<span class="modal-tag">20.08.2026 // 18:45</span><h3 class="modal-title">Наше первое семейное фото</h3><div style="width:100%; border-radius:16px; overflow:hidden; margin-bottom:12px; border:1px solid var(--border-gold);"><img src="wedding.jpg" alt="20 августа 2026" style="width:100%; display:block; height:auto;" onerror="this.parentElement.style.display='none'" /></div><p style="font-size:14px; line-height:1.5; color:#e2eeff;">81 км/ч, дорожная камера и наши кольца в кадре сразу после росписи. Самый дорогой «штраф» и официальный старт нашей семьи:</p>${getWeddingTimerHTML()}`;
-      } else if (type === "coffee") {
-        html = `<span class="modal-tag">Утренний ритуал 2026</span><h3 class="modal-title">365 утренних чашек кофе</h3><p style="font-size:14.5px; line-height:1.55; color:#dcebfa;">От ароматного эспрессо из нашей любимой кофеварки и стаканчиков из кофеен до простого растворимого Nescafé у океана.</p>`;
-      } else if (type === "caps") {
-        html = `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Редкие крышечки года</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-         } else if (type === "routes" || type === "moments") {
-        const deck = WORLD_DATA[type];
-        const allSlides = [
-          `<div class="swipe-slide"><p class="swipe-intro-text">${deck.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
-          ...deck.slides.map((s) => `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`)
-        ];
-        html = `
-          <div class="swipe-viewport" id="swipe-viewport">
-            <div class="swipe-track" id="swipe-track">
-              ${allSlides.join("")}
-            </div>
-          </div>
-          <div class="swipe-controls">
-            <div class="swipe-dots" id="swipe-dots">
-              ${allSlides.map((_, idx) => `<span class="s-dot ${idx === 0 ? "active" : ""}"></span>`).join("")}
-            </div>
-          </div>
-        `;
-      } else if (type === "events") {
-        html = `<span class="modal-tag">Бортовой журнал</span><h3 class="modal-title">События года</h3>${WORLD_DATA.events.map((e) => `<div class="list-item"><strong style="color:var(--cyan);">${e.date}:</strong> ${e.text}</div>`).join("")}`;
-      } else if (type === "guitar") {
-        const notes = [{ n: "E4", f: 329.63 }, { n: "B3", f: 246.94 }, { n: "G3", f: 196.0 }, { n: "D3", f: 146.83 }, { n: "A2", f: 110.0 }, { n: "E2", f: 82.41 }];
-        html = `<span class="modal-tag">Интерактив // Студия</span><h3 class="modal-title">Акустическая гитара</h3><p style="font-size:13.5px; color:var(--muted);">${WORLD_DATA.guitarStats}</p><div class="strings-box"><div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase;">Нажимай на струны, чтобы сыграть</div>${notes.map((s) => `<div class="g-string" onpointerdown="pluckEl(this, ${s.f})"><div class="g-line"></div><span class="g-note">${s.n}</span></div>`).join("")}</div>`;
-      } else if (type === "german") {
-        html = `<span class="modal-tag">Deutsch 2026</span><h3 class="modal-title">Словарь нашего года</h3>${WORLD_DATA.germanWords.map((g) => `<div class="list-item"><strong style="color:var(--gold); font-family:var(--serif); font-size:18px;">${g.word}</strong> — ${g.desc}</div>`).join("")}`;
-      } else if (type === "cinema") {
-        html = `<span class="modal-tag">Звук и кадр</span><h3 class="modal-title">Кино и музыка 2026</h3>${WORLD_DATA.cinema.map((c) => `<div class="list-item">${c}</div>`).join("")}`;
-      } else if (type === "musicStats") {
-        html = `<span class="modal-tag">Итоги увлечений</span><h3 class="modal-title">Твой прогресс 2026</h3>${WORLD_DATA.musicStats.map((m) => `<div class="list-item"><strong style="color:var(--gold); font-size:18px;">${m.num}</strong> — ${m.label}</div>`).join("")}`;
-      } else if (type === "anchorFinale" || type === "giftOrder") {
-        html = `<span class="modal-tag">31.12.2026 → 01.01.2027</span><h3 class="modal-title">${WORLD_DATA.finale.title}</h3><p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p><div style="padding:14px; border-radius:14px; background:rgba(247,213,126,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">${WORLD_DATA.finale.voucher}</div><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>`;
-      }
-      body.innerHTML = html;
-      document.getElementById("modal-overlay").classList.add("open");
-      if (type === "lego" || type === "wedding") startModalTimer(); if (type === "routes" || type === "moments") initSwipeCarousel();
-    }
-    let currentSlideIdx = 0;
-    let totalSlidesCount = 0;
 
       function spawnCardStardust() {
 const card = document.querySelector("#item-realm.active .item-stage-card") || document.querySelector(".immersive-realm.active .realm-card") || document.querySelector(".modal-card");
