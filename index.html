@@ -765,7 +765,7 @@
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" • data-nx="0.555" data-ny="0.695" onclick="enterRoomItem('coffee', this)">
+    <div class="hotspot room-spot" data-nx="0.555" data-ny="0.695" onclick="enterRoomItem('coffee', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
@@ -2265,8 +2265,9 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       ctx.fill();
       ctx.restore();
 
-         // 5. Живой дымок из трубы домика
-    const chimney = imgToScreen(0.568, 0.515);
+            // 5. Живой дымок из трубы домика
+      const chimney = imgToScreen(0.568, 0.515);
+      if (Math.random() < 0.08) {
         smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
       }
       for (let i = smoke.length - 1; i >= 0; i--) {
