@@ -712,7 +712,7 @@
       <span class="hotspot-label">Наш очаг →</span>
     </div>
 
-        <div class="hotspot" style="top: 89%; left: 71%;" onclick="enterRealm('ocean')">
+        <div class="hotspot" style="top: 81%; left: 71%;" onclick="enterRealm('ocean')">
       <div class="hotspot-ring">✦</div>
       <span class="hotspot-label">Путешествия →</span>
     </div>
@@ -2058,7 +2058,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
 
        function updateHotspotPosition() {
       if (!lhHotspot) return;
-      const pos = imgToScreen(0.365, 0.455);
+      const pos = imgToScreen(0.382, 0.465);
       lhHotspot.style.left = pos.x + "px";
       lhHotspot.style.top = pos.y + "px";
     }
@@ -2233,7 +2233,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       }
 
       // 4. Вращающийся луч ровно из фонаря маяка
-      const lantern = imgToScreen(0.366, 0.348);
+      const lantern = imgToScreen(0.382, 0.365);
       const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
@@ -2253,7 +2253,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       ctx.restore();
 
       // 5. Живой дымок из трубы домика
-      const chimney = imgToScreen(0.512, 0.448);
+      const chimney = imgToScreen(0.556, 0.482);
       if (Math.random() < 0.08) {
         smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
       }
