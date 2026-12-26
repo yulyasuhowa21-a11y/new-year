@@ -761,27 +761,27 @@
       <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
     </div>
 
-        <div class="hotspot room-spot" data-nx="0.675" data-ny="0.688" onclick="enterRoomItem('wedding', this)">
+        <div class="hotspot room-spot" data-nx="0.695" data-ny="0.692" onclick="enterRoomItem('wedding', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.545" data-ny="0.688" onclick="enterRoomItem('coffee', this)">
+    <div class="hotspot room-spot" • data-nx="0.555" data-ny="0.695" onclick="enterRoomItem('coffee', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.422" data-ny="0.452" onclick="enterRoomItem('caps', this)">
+    <div class="hotspot room-spot" data-nx="0.435" data-ny="0.452" onclick="enterRoomItem('caps', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.228" data-ny="0.520" onclick="enterRoomItem('guitar', this)">
+    <div class="hotspot room-spot" data-nx="0.215" data-ny="0.515" onclick="enterRoomItem('guitar', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.790" data-ny="0.598" onclick="enterRoomItem('cinema', this)">
+    <div class="hotspot room-spot" data-nx="0.805" data-ny="0.592" onclick="enterRoomItem('cinema', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.175" data-ny="0.338" onclick="enterRoomItem('anchorFinale', this)">
+    <div class="hotspot room-spot" data-nx="0.165" data-ny="0.335" onclick="enterRoomItem('anchorFinale', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
@@ -992,13 +992,16 @@
 
       function roomImgToScreen(nx, ny) {
       const img = document.getElementById("room-bg-img");
+      const view = document.getElementById("interior-view");
+      const vw = (view && view.clientWidth) || window.innerWidth;
+      const vh = (view && view.clientHeight) || window.innerHeight;
       const natW = (img && img.naturalWidth) || 768;
       const natH = (img && img.naturalHeight) || 1344;
-      const scale = Math.max(W / natW, H / natH);
+      const scale = Math.max(vw / natW, vh / natH);
       const dispW = natW * scale;
       const dispH = natH * scale;
-      const offsetX = (W - dispW) * 0.50;
-      const offsetY = (H - dispH) * 0.50;
+      const offsetX = (vw - dispW) * 0.50;
+      const offsetY = (vh - dispH) * 0.50;
       return { x: offsetX + nx * dispW, y: offsetY + ny * dispH };
     }
 
@@ -2065,12 +2068,12 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       };
     }
 
-       function updateHotspotPosition() {
-      if (!lhHotspot) return;
-     const pos = imgToScreen(0.372, 0.458);
-      lhHotspot.style.left = pos.x + "px";
-      lhHotspot.style.top = pos.y + "px";
-    }
+     function updateHotspotPosition() {
+    if (!lhHotspot) return;
+    const pos = imgToScreen(0.385, 0.462);
+    lhHotspot.style.left = pos.x + "px";
+    lhHotspot.style.top = pos.y + "px";
+  }
 
     function initFx() {
       W = canvas.width = glCanvas.width = window.innerWidth;
@@ -2241,8 +2244,8 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         ], (tMod - slotDuration * 2) / slotDuration);
       }
 
-      // 4. Вращающийся луч ровно из фонаря маяка
-      const lantern = imgToScreen(0.372, 0.372);
+         // 4. Вращающийся луч ровно из фонаря маяка
+    const lantern = imgToScreen(0.382, 0.365);
       const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
@@ -2261,9 +2264,8 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       ctx.fill();
       ctx.restore();
 
-      // 5. Живой дымок из трубы домика
-      const chimney = imgToScreen(0.562, 0.468);
-      if (Math.random() < 0.08) {
+         // 5. Живой дымок из трубы домика
+    const chimney = imgToScreen(0.568, 0.515);
         smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
       }
       for (let i = smoke.length - 1; i >= 0; i--) {
