@@ -2090,7 +2090,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         gold: Math.random() > 0.45
       }));
 
-      embers = Array.from({ length: 26 }, () => ({
+     embers = Array.from({ length: 26 }, () => ({
         x: Math.random() * W,
         y: H * (0.45 + Math.random() * 0.55),
         r: Math.random() * 1.8 + 0.7,
@@ -2101,6 +2101,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
     }
 
     window.addEventListener("resize", initFx);
+    
     initFx();
 
     function launchFireworks() {
